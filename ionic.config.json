@@ -1,0 +1,7 @@
+{
+  "name": "JUEGAZOPRO",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
