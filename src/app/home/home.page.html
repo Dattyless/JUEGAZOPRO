@@ -1,21 +1,78 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title> Blank </ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="menu-content">
+  <div class="menu-bg">
+    <div class="glow glow-top"></div>
+    <div class="glow glow-bottom"></div>
+    <div class="vignette"></div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <div class="deco-leaves" aria-hidden="true">
+      <!-- Hojas colgando desde arriba (esquinas) -->
+      <img
+        class="vine vine-top-left"
+        src="assets/hojasEsquinas.png"
+        alt=""
+        loading="lazy"
+        draggable="false"
+      />
+      <img
+        class="vine vine-top-right"
+        src="assets/hojasEsquinas.png"
+        alt=""
+        loading="lazy"
+        draggable="false"
+      />
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
+      <!-- Hojas abajo -->
+      <img
+        class="vine vine-bottom"
+        src="assets/marcoAbajo.png"
+        alt=""
+        loading="lazy"
+        draggable="false"
+      />
+    </div>
+
+    <div class="menu-wrapper">
+      <header class="title-block">
+        <p class="eyebrow">
+          <span class="eyebrow-line"></span>
+          <span class="eyebrow-text">¡Listo para la aventura!</span>
+          <span class="eyebrow-line"></span>
+        </p>
+
+        <h1 class="game-title">
+          <span class="title-top">JUEGAZO</span>
+          <span class="title-bottom">PRO</span>
+        </h1>
+
+        <p class="tagline">¡Salta, explora y diviértete!</p>
+
+        <div class="title-divider">
+          <span class="divider-line"></span>
+          <span class="divider-diamond">◆</span>
+          <span class="divider-line"></span>
+        </div>
+      </header>
+
+      <nav class="menu-nav" aria-label="Menú principal">
+        <button class="menu-btn primary" type="button">
+          <span class="btn-marker">▶</span>
+          <span class="btn-label">JUGAR</span>
+          <span class="btn-marker right">◀</span>
+        </button>
+
+        <button class="menu-btn" type="button" routerLink="/logros">
+          <span class="btn-marker">◆</span>
+          <span class="btn-label">LOGROS</span>
+          <span class="btn-marker right">◆</span>
+        </button>
+
+        <button class="menu-btn" type="button" routerLink="/opciones">
+          <span class="btn-marker">◆</span>
+          <span class="btn-label">OPCIONES</span>
+          <span class="btn-marker right">◆</span>
+        </button>
+
+      </nav>
+    </div>
   </div>
 </ion-content>
