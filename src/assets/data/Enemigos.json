@@ -9,7 +9,8 @@
       "defensa1": 7,
       "defensa2": 10,
       "dificultad": 1,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Sonic.png"
     },
     {
       "nombre": "Shrek",
@@ -20,7 +21,8 @@
       "defensa1": 8,
       "defensa2": 11,
       "dificultad": 1,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Shrek.png"
     },
     {
       "nombre": "Pikachu",
@@ -31,7 +33,8 @@
       "defensa1": 6,
       "defensa2": 7,
       "dificultad": 1,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/Pikachu.png"
     },
     {
       "nombre": "Bob Esponja",
@@ -42,7 +45,8 @@
       "defensa1": 7,
       "defensa2": 11,
       "dificultad": 1,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Bob Esponja.png"
     },
     {
       "nombre": "Tung Tung Tung Sahur",
@@ -53,7 +57,8 @@
       "defensa1": 6,
       "defensa2": 7,
       "dificultad": 1,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona1/Tung Tung Tung Sahur.png"
     },
     {
       "nombre": "Dora la Exploradora",
@@ -64,7 +69,8 @@
       "defensa1": 6,
       "defensa2": 8,
       "dificultad": 1,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/Dora la Exploradora.png"
     },
     {
       "nombre": "Waluigi",
@@ -75,7 +81,8 @@
       "defensa1": 8,
       "defensa2": 11,
       "dificultad": 1,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Waluigi.png"
     },
     {
       "nombre": "Perry el Ornitorrinco",
@@ -86,7 +93,8 @@
       "defensa1": 6,
       "defensa2": 9,
       "dificultad": 1,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Perry el Ornitorrinco.png"
     },
     {
       "nombre": "Hatsune Miku",
@@ -97,7 +105,8 @@
       "defensa1": 6,
       "defensa2": 9,
       "dificultad": 1,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/Hatsune Miku.png"
     },
     {
       "nombre": "Garfield",
@@ -108,7 +117,8 @@
       "defensa1": 6,
       "defensa2": 7,
       "dificultad": 1,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona1/Garfield.png"
     },
     {
       "nombre": "Creeper de Minecraft",
@@ -119,7 +129,8 @@
       "defensa1": 6,
       "defensa2": 9,
       "dificultad": 2,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/Creeper de Minecraft.png"
     },
     {
       "nombre": "Gru",
@@ -130,7 +141,8 @@
       "defensa1": 8,
       "defensa2": 13,
       "dificultad": 2,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Gru.png"
     },
     {
       "nombre": "Peppa Pig",
@@ -141,7 +153,8 @@
       "defensa1": 6,
       "defensa2": 7,
       "dificultad": 2,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona1/Peppa Pig.png"
     },
     {
       "nombre": "Sans de Undertale",
@@ -152,7 +165,8 @@
       "defensa1": 6,
       "defensa2": 10,
       "dificultad": 2,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/Sans de Undertale.png"
     },
     {
       "nombre": "Pingu",
@@ -163,7 +177,8 @@
       "defensa1": 9,
       "defensa2": 13,
       "dificultad": 2,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Pingu.png"
     },
     {
       "nombre": "Rayo McQueen",
@@ -174,7 +189,8 @@
       "defensa1": 7,
       "defensa2": 11,
       "dificultad": 2,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Rayo McQueen.png"
     },
     {
       "nombre": "Dobby",
@@ -185,7 +201,8 @@
       "defensa1": 6,
       "defensa2": 10,
       "dificultad": 2,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/Dobby.png"
     },
     {
       "nombre": "Pac-Man",
@@ -196,7 +213,8 @@
       "defensa1": 6,
       "defensa2": 7,
       "dificultad": 2,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona1/Pac-Man.png"
     },
     {
       "nombre": "La rana Gustavo",
@@ -207,7 +225,8 @@
       "defensa1": 8,
       "defensa2": 12,
       "dificultad": 2,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/La rana Gustavo.png"
     },
     {
       "nombre": "Tony Tony Chopper",
@@ -218,7 +237,8 @@
       "defensa1": 9,
       "defensa2": 13,
       "dificultad": 2,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Tony Tony Chopper.png"
     },
     {
       "nombre": "Clippy de Microsoft Word",
@@ -229,7 +249,8 @@
       "defensa1": 6,
       "defensa2": 9,
       "dificultad": 3,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona1/Clippy de Microsoft Word.png"
     },
     {
       "nombre": "Crash Bandicoot",
@@ -240,7 +261,8 @@
       "defensa1": 7,
       "defensa2": 11,
       "dificultad": 3,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/Crash Bandicoot.png"
     },
     {
       "nombre": "La Pantera Rosa",
@@ -251,7 +273,8 @@
       "defensa1": 10,
       "defensa2": 15,
       "dificultad": 3,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/La Pantera Rosa.png"
     },
     {
       "nombre": "Mudkip",
@@ -262,7 +285,8 @@
       "defensa1": 8,
       "defensa2": 13,
       "dificultad": 3,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Mudkip.png"
     },
     {
       "nombre": "El dinosaurio de Chrome",
@@ -273,7 +297,8 @@
       "defensa1": 7,
       "defensa2": 12,
       "dificultad": 3,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/El dinosaurio de Chrome.png"
     },
     {
       "nombre": "Po de Kung Fu Panda",
@@ -284,7 +309,8 @@
       "defensa1": 6,
       "defensa2": 9,
       "dificultad": 3,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona1/Po de Kung Fu Panda.png"
     },
     {
       "nombre": "Nyan Cat",
@@ -295,7 +321,8 @@
       "defensa1": 9,
       "defensa2": 14,
       "dificultad": 3,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Nyan Cat.png"
     },
     {
       "nombre": "Mortadelo",
@@ -306,7 +333,8 @@
       "defensa1": 10,
       "defensa2": 15,
       "dificultad": 3,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Mortadelo.png"
     },
     {
       "nombre": "Freddy Fazbear",
@@ -317,7 +345,8 @@
       "defensa1": 6,
       "defensa2": 10,
       "dificultad": 3,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/Freddy Fazbear.png"
     },
     {
       "nombre": "Duo de Duolingo",
@@ -328,7 +357,8 @@
       "defensa1": 9,
       "defensa2": 15,
       "dificultad": 3,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Duo de Duolingo.png"
     },
     {
       "nombre": "La pieza de LEGO que pisas descalzo",
@@ -339,7 +369,8 @@
       "defensa1": 11,
       "defensa2": 17,
       "dificultad": 4,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/La pieza de LEGO que pisas descalzo.png"
     },
     {
       "nombre": "Una silla de plástico de terraza",
@@ -350,7 +381,8 @@
       "defensa1": 9,
       "defensa2": 15,
       "dificultad": 4,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Una silla de plástico de terraza.png"
     },
     {
       "nombre": "El mando de la tele sin tapa",
@@ -361,7 +393,8 @@
       "defensa1": 8,
       "defensa2": 14,
       "dificultad": 4,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/El mando de la tele sin tapa.png"
     },
     {
       "nombre": "La última Pringle del tubo",
@@ -372,7 +405,8 @@
       "defensa1": 6,
       "defensa2": 10,
       "dificultad": 4,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona1/La última Pringle del tubo.png"
     },
     {
       "nombre": "El carrito del súper con una rueda torcida",
@@ -383,7 +417,8 @@
       "defensa1": 10,
       "defensa2": 16,
       "dificultad": 4,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/El carrito del súper con una rueda torcida.png"
     },
     {
       "nombre": "Una nube con forma de pato",
@@ -394,7 +429,8 @@
       "defensa1": 11,
       "defensa2": 17,
       "dificultad": 4,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/Una nube con forma de pato.png"
     },
     {
       "nombre": "El atardecer del fondo de pantalla de tu madre",
@@ -405,7 +441,8 @@
       "defensa1": 7,
       "defensa2": 12,
       "dificultad": 4,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/El atardecer del fondo de pantalla de tu madre.png"
     },
     {
       "nombre": "La paloma que ha perdido el miedo",
@@ -416,7 +453,8 @@
       "defensa1": 10,
       "defensa2": 17,
       "dificultad": 4,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1/La paloma que ha perdido el miedo.png"
     },
     {
       "nombre": "El logo del DVD que rebota",
@@ -427,7 +465,8 @@
       "defensa1": 6,
       "defensa2": 10,
       "dificultad": 4,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona1/El logo del DVD que rebota.png"
     },
     {
       "nombre": "El señor que sale en los problemas de mates con 80 sandías",
@@ -438,7 +477,8 @@
       "defensa1": 8,
       "defensa2": 13,
       "dificultad": 4,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona1/El señor que sale en los problemas de mates con 80 sandías.png"
     }
   ],
   "Zona2": [
@@ -451,7 +491,8 @@
       "defensa1": 12,
       "defensa2": 19,
       "dificultad": 1,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/Asta de Black Clover.png"
     },
     {
       "nombre": "Darth Vader",
@@ -462,7 +503,8 @@
       "defensa1": 10,
       "defensa2": 16,
       "dificultad": 1,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/Darth Vader.png"
     },
     {
       "nombre": "Bailarina Capuchina",
@@ -473,7 +515,8 @@
       "defensa1": 11,
       "defensa2": 18,
       "dificultad": 1,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/Bailarina Capuchina.png"
     },
     {
       "nombre": "Steve con armadura de diamante",
@@ -484,7 +527,8 @@
       "defensa1": 8,
       "defensa2": 14,
       "dificultad": 1,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona2/Steve con armadura de diamante.png"
     },
     {
       "nombre": "Godzilla",
@@ -495,7 +539,8 @@
       "defensa1": 9,
       "defensa2": 14,
       "dificultad": 1,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/Godzilla.png"
     },
     {
       "nombre": "Sailor Moon",
@@ -506,7 +551,8 @@
       "defensa1": 12,
       "defensa2": 19,
       "dificultad": 1,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/Sailor Moon.png"
     },
     {
       "nombre": "John Cena",
@@ -517,7 +563,8 @@
       "defensa1": 13,
       "defensa2": 20,
       "dificultad": 1,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/John Cena.png"
     },
     {
       "nombre": "Tralalero Tralala",
@@ -528,7 +575,8 @@
       "defensa1": 9,
       "defensa2": 14,
       "dificultad": 1,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/Tralalero Tralala.png"
     },
     {
       "nombre": "Gandalf el Blanco",
@@ -539,7 +587,8 @@
       "defensa1": 8,
       "defensa2": 14,
       "dificultad": 1,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona2/Gandalf el Blanco.png"
     },
     {
       "nombre": "Hello Kitty en un mecha",
@@ -550,7 +599,8 @@
       "defensa1": 12,
       "defensa2": 18,
       "dificultad": 1,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/Hello Kitty en un mecha.png"
     },
     {
       "nombre": "Gengar",
@@ -561,7 +611,8 @@
       "defensa1": 12,
       "defensa2": 20,
       "dificultad": 2,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/Gengar.png"
     },
     {
       "nombre": "El Gato con Botas",
@@ -572,7 +623,8 @@
       "defensa1": 8,
       "defensa2": 15,
       "dificultad": 2,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona2/El Gato con Botas.png"
     },
     {
       "nombre": "Optimus Prime",
@@ -583,7 +635,8 @@
       "defensa1": 10,
       "defensa2": 16,
       "dificultad": 2,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/Optimus Prime.png"
     },
     {
       "nombre": "La abuela de la fabada Litoral",
@@ -594,7 +647,8 @@
       "defensa1": 13,
       "defensa2": 21,
       "dificultad": 2,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/La abuela de la fabada Litoral.png"
     },
     {
       "nombre": "Shadow the Hedgehog",
@@ -605,7 +659,8 @@
       "defensa1": 14,
       "defensa2": 22,
       "dificultad": 2,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/Shadow the Hedgehog.png"
     },
     {
       "nombre": "Elsa de Frozen",
@@ -616,7 +671,8 @@
       "defensa1": 9,
       "defensa2": 16,
       "dificultad": 2,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/Elsa de Frozen.png"
     },
     {
       "nombre": "Donkey Kong",
@@ -627,7 +683,8 @@
       "defensa1": 8,
       "defensa2": 15,
       "dificultad": 2,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona2/Donkey Kong.png"
     },
     {
       "nombre": "El Wiimote sin correa",
@@ -638,7 +695,8 @@
       "defensa1": 13,
       "defensa2": 20,
       "dificultad": 2,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/El Wiimote sin correa.png"
     },
     {
       "nombre": "Mewtwo",
@@ -649,7 +707,8 @@
       "defensa1": 13,
       "defensa2": 21,
       "dificultad": 2,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/Mewtwo.png"
     },
     {
       "nombre": "Aang en Estado Avatar",
@@ -660,7 +719,8 @@
       "defensa1": 11,
       "defensa2": 18,
       "dificultad": 2,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/Aang en Estado Avatar.png"
     },
     {
       "nombre": "El muñeco de Michelin",
@@ -671,7 +731,8 @@
       "defensa1": 11,
       "defensa2": 18,
       "dificultad": 3,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/El muñeco de Michelin.png"
     },
     {
       "nombre": "Samus Aran",
@@ -682,7 +743,8 @@
       "defensa1": 14,
       "defensa2": 23,
       "dificultad": 3,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/Samus Aran.png"
     },
     {
       "nombre": "El Rey Helado",
@@ -693,7 +755,8 @@
       "defensa1": 15,
       "defensa2": 24,
       "dificultad": 3,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/El Rey Helado.png"
     },
     {
       "nombre": "Hércules de Disney",
@@ -704,7 +767,8 @@
       "defensa1": 10,
       "defensa2": 18,
       "dificultad": 3,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/Hércules de Disney.png"
     },
     {
       "nombre": "La vaca de Milka",
@@ -715,7 +779,8 @@
       "defensa1": 9,
       "defensa2": 16,
       "dificultad": 3,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona2/La vaca de Milka.png"
     },
     {
       "nombre": "Jotaro Kujo",
@@ -726,7 +791,8 @@
       "defensa1": 14,
       "defensa2": 22,
       "dificultad": 3,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/Jotaro Kujo.png"
     },
     {
       "nombre": "La ficha de la reina del ajedrez",
@@ -737,7 +803,8 @@
       "defensa1": 14,
       "defensa2": 23,
       "dificultad": 3,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/La ficha de la reina del ajedrez.png"
     },
     {
       "nombre": "Stitch",
@@ -748,7 +815,8 @@
       "defensa1": 12,
       "defensa2": 19,
       "dificultad": 3,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/Stitch.png"
     },
     {
       "nombre": "El Tetris largo",
@@ -759,7 +827,8 @@
       "defensa1": 13,
       "defensa2": 22,
       "dificultad": 3,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/El Tetris largo.png"
     },
     {
       "nombre": "Chayanne",
@@ -770,7 +839,8 @@
       "defensa1": 9,
       "defensa2": 16,
       "dificultad": 3,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona2/Chayanne.png"
     },
     {
       "nombre": "El Nokia 3310",
@@ -781,7 +851,8 @@
       "defensa1": 16,
       "defensa2": 26,
       "dificultad": 4,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/El Nokia 3310.png"
     },
     {
       "nombre": "La carta +4 del UNO",
@@ -792,7 +863,8 @@
       "defensa1": 11,
       "defensa2": 19,
       "dificultad": 4,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/La carta +4 del UNO.png"
     },
     {
       "nombre": "La impresora del instituto",
@@ -803,7 +875,8 @@
       "defensa1": 10,
       "defensa2": 18,
       "dificultad": 4,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona2/La impresora del instituto.png"
     },
     {
       "nombre": "La tapa del táper que no encaja en ninguno",
@@ -814,7 +887,8 @@
       "defensa1": 15,
       "defensa2": 24,
       "dificultad": 4,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/La tapa del táper que no encaja en ninguno.png"
     },
     {
       "nombre": "El yunque de los Looney Tunes",
@@ -825,7 +899,8 @@
       "defensa1": 15,
       "defensa2": 25,
       "dificultad": 4,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/El yunque de los Looney Tunes.png"
     },
     {
       "nombre": "La tormenta del Fortnite",
@@ -836,7 +911,8 @@
       "defensa1": 12,
       "defensa2": 21,
       "dificultad": 4,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/La tormenta del Fortnite.png"
     },
     {
       "nombre": "La luna de Majora's Mask",
@@ -847,10 +923,11 @@
       "defensa1": 14,
       "defensa2": 24,
       "dificultad": 4,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/La luna de Majora's Mask.png"
     },
     {
-      "nombre": "El pantallazo azul de Windows",
+      "nombre": "Shaggy al 1 % de su poder",
       "health": 33,
       "dinero": 9,
       "ataque1": 6,
@@ -858,10 +935,11 @@
       "defensa1": 10,
       "defensa2": 18,
       "dificultad": 4,
-      "cantidad": 3
+      "cantidad": 3,
+      "imagen": "assets/Enemigos/Zona2/Shaggy al 1 %25 de su poder.png"
     },
     {
-      "nombre": "El gato que toca el teclado",
+      "nombre": "El gato que toca el piano",
       "health": 47,
       "dinero": 12,
       "ataque1": 11,
@@ -869,7 +947,8 @@
       "defensa1": 12,
       "defensa2": 19,
       "dificultad": 4,
-      "cantidad": 2
+      "cantidad": 2,
+      "imagen": "assets/Enemigos/Zona2/El gato que toca el piano.png"
     },
     {
       "nombre": "El lunes a las siete de la mañana",
@@ -880,7 +959,8 @@
       "defensa1": 15,
       "defensa2": 25,
       "dificultad": 4,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2/El lunes a las siete de la mañana.png"
     }
   ],
   "Zona1Bosses": [
@@ -892,7 +972,8 @@
       "ataque2": 22,
       "defensa1": 13,
       "defensa2": 20,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1Bosses/Wario con la tarjeta de crédito de Mario.png"
     },
     {
       "nombre": "Herobrine en el mundo de tu amigo",
@@ -902,7 +983,8 @@
       "ataque2": 23,
       "defensa1": 12,
       "defensa2": 19,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1Bosses/Herobrine en el mundo de tu amigo.png"
     },
     {
       "nombre": "DIO con una apisonadora",
@@ -912,17 +994,19 @@
       "ataque2": 25,
       "defensa1": 12,
       "defensa2": 18,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1Bosses/DIO con una apisonadora.png"
     },
     {
-      "nombre": "Shaggy al 1 % de su poder",
+      "nombre": "El pantallazo azul de Windows",
       "health": 275,
       "dinero": 43,
       "ataque1": 14,
       "ataque2": 22,
       "defensa1": 13,
       "defensa2": 19,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1Bosses/El pantallazo azul de Windows.png"
     },
     {
       "nombre": "El Titán Colosal en la piscina municipal",
@@ -932,7 +1016,8 @@
       "ataque2": 22,
       "defensa1": 12,
       "defensa2": 18,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona1Bosses/El Titán Colosal en la piscina municipal.png"
     }
   ],
   "Zona2Bosses": [
@@ -944,7 +1029,8 @@
       "ataque2": 29,
       "defensa1": 17,
       "defensa2": 26,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2Bosses/Tung Tung Tung Sahur Over Heaven.png"
     },
     {
       "nombre": "Goku Ultra Instinto en chanclas",
@@ -954,7 +1040,8 @@
       "ataque2": 31,
       "defensa1": 16,
       "defensa2": 25,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2Bosses/Goku Ultra Instinto en chanclas.png"
     },
     {
       "nombre": "Gojo Satoru con las gafas 3D del cine",
@@ -964,7 +1051,8 @@
       "ataque2": 30,
       "defensa1": 18,
       "defensa2": 27,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2Bosses/Gojo Satoru con las gafas 3D del cine.png"
     },
     {
       "nombre": "El Wither con tres cabezas de Peppa Pig",
@@ -974,17 +1062,19 @@
       "ataque2": 29,
       "defensa1": 16,
       "defensa2": 25,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2Bosses/El Wither con tres cabezas de Peppa Pig.png"
     },
     {
-      "nombre": "Kiyotaka Ayanokouji",
+      "nombre": "Mordecai",
       "health": 525,
       "dinero": 70,
       "ataque1": 21,
       "ataque2": 32,
       "defensa1": 19,
       "defensa2": 28,
-      "cantidad": 1
+      "cantidad": 1,
+      "imagen": "assets/Enemigos/Zona2Bosses/Mordecai.webp"
     }
   ]
 }
