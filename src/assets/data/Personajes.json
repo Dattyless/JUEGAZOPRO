@@ -1,0 +1,49 @@
+{
+  "Personajes": [
+    {
+      "nombre": "Pirate Token de Fortnite",
+      "descripcionPersonaje": "Se tira del autobús de batalla en cuanto ve algo brillar. Dice que busca la victoria, pero siempre pregunta primero cuánto vale la corona.",
+      "vidaMaxima": 70,
+      "monedasIniciales": 200,
+      "imagen": "assets/Personajes/pirate-token.png",
+      "habilidad": "Tienda Gratis",
+      "descripcionHabilidad": "En cada tienda, un objeto aleatorio será gratis."
+    },
+    {
+      "nombre": "Sung Jinwoo",
+      "descripcionPersonaje": "Antes entraba en las mazmorras como el cazador más débil del grupo. Ahora entra solo y sale con un ejército.",
+      "vidaMaxima": 80,
+      "monedasIniciales": 100,
+      "imagen": "assets/Personajes/sung-jinwoo.png",
+      "habilidad": "Levántate",
+      "descripcionHabilidad": "Cada 2 turnos sube 1 de daño"
+    },
+    {
+      "nombre": "Kiyotaka Ayanokouji",
+      "descripcionPersonaje": "Se sienta al fondo de la clase y deja que otro se lleve el mérito. Para cuando alguien se fija en él, ya ha conseguido lo que quería.",
+      "vidaMaxima": 75,
+      "monedasIniciales": 120,
+      "imagen": "assets/Personajes/ayanokouji.png",
+      "habilidad": "Tres pasos por delante",
+      "descripcionHabilidad": "Antes de robar tu mano de cada turno, mira las 3 primeras cartas de tu mazo y colócalas en el orden que quieras."
+    },
+    {
+      "nombre": "Marin Kitagawa",
+      "descripcionPersonaje": "Puede pasarse horas buscando la tela exacta para un cosplay. Cuando por fin se pone el traje, hasta la pose de victoria la lleva ensayada.",
+      "vidaMaxima": 60,
+      "monedasIniciales": 110,
+      "imagen": "assets/Personajes/marin-kitagawa.png",
+      "habilidad": "Cambio de cosplay",
+      "descripcionHabilidad": "Una vez por turno, puedes elegir una carta de tu mano, descartarla y robar otra."
+    },
+    {
+      "nombre": "Sullivan",
+      "descripcionPersonaje": "En Monstruos, S. A. lo conocen por su rugido. Boo lo conoce como el gatito azul que mira debajo de la cama para que ella pueda dormir tranquila.",
+      "vidaMaxima": 90,
+      "monedasIniciales": 80,
+      "imagen": "assets/Personajes/sullivan.png",
+      "habilidad": "Susto de récord",
+      "descripcionHabilidad": "Una vez por combate, puedes rugir para reducir en 5 el daño del próximo ataque de cada enemigo, hasta un mínimo de 0."
+    }
+  ]
+}
