@@ -1,0 +1,50 @@
+<ion-content [fullscreen]="true" class="page-content">
+  <div class="page-bg">
+    <div class="page-wrapper">
+      <header class="page-header">
+        <p class="eyebrow">Prepárate para jugar</p>
+        <h1 class="page-title">ELEGIR PERSONAJE</h1>
+        <div class="title-divider">
+          <span class="divider-line"></span>
+          <span class="divider-diamond">◆</span>
+          <span class="divider-line"></span>
+        </div>
+      </header>
+
+      <div class="characters-list">
+        @for (personaje of personajes; track personaje.nombre) {
+          <button
+            class="character-card"
+            type="button"
+            (click)="seleccionar(personaje.nombre)"
+            [class.selected]="seleccionado === personaje.nombre"
+          >
+            <div class="character-photo-wrap">
+              <img class="character-photo" [src]="personaje.foto" [alt]="personaje.nombre" loading="lazy" />
+              <div class="character-photo-overlay"></div>
+            </div>
+            <div class="character-info">
+              <h2 class="character-name">{{ personaje.nombre }}</h2>
+              <p class="character-desc">{{ personaje.descripcion }}</p>
+            </div>
+            <span class="character-status">
+              {{ seleccionado === personaje.nombre ? 'Seleccionado' : 'Elegir' }}
+            </span>
+          </button>
+        }
+      </div>
+
+      <div class="actions-row">
+        <a class="back-btn" routerLink="/home">
+          <span class="btn-marker">◀</span>
+          <span>VOLVER</span>
+        </a>
+
+        <button class="next-btn" type="button" routerLink="/elsuper-mapa">
+          <span>CONTINUAR</span>
+          <span class="btn-marker">▶</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</ion-content>
