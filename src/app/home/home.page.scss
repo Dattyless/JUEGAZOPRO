@@ -479,6 +479,63 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .vine-top-left,
+  .vine-top-right,
+  .vine-bottom {
+    animation:
+      leafArrival 2.4s cubic-bezier(.22, .64, .3, 1) var(--arrival-delay) backwards,
+      leafBreeze var(--breeze-time) ease-in-out var(--arrival-delay) infinite alternate;
+  }
+
+  .vine-top-left {
+    --entry-offset: -100% -30%;
+    --arrival-delay: 0s;
+    --breeze-time: 3.4s;
+    --breeze-angle: 4deg;
+    transform-origin: top center;
+  }
+
+  .vine-top-right {
+    --entry-offset: 100% -30%;
+    --arrival-delay: .18s;
+    --breeze-time: 4.1s;
+    --breeze-angle: -4deg;
+  }
+
+  .vine-bottom {
+    --entry-offset: 0 100%;
+    --arrival-delay: .35s;
+    --breeze-time: 3.8s;
+    animation-name: leafArrival, bottomBreeze;
+    transform-origin: bottom center;
+  }
+
+  .title-block {
+    animation: titleArrival 2.3s ease-out .4s backwards;
+  }
+}
+
+@keyframes leafArrival {
+  from { translate: var(--entry-offset); }
+  to { translate: 0 0; }
+}
+
+@keyframes leafBreeze {
+  from { rotate: 0deg; }
+  to { rotate: var(--breeze-angle); }
+}
+
+@keyframes bottomBreeze {
+  from { scale: 1; }
+  to { scale: 1 1.025; }
+}
+
+@keyframes titleArrival {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 480px) {
   .menu-wrapper {

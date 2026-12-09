@@ -1,7 +1,8 @@
-import datos from '../../assets/data/Personajes.json';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular';
+
+import datos from '../../assets/data/Personajes.json';
 
 @Component({
   selector: 'app-elegir-personaje',
@@ -11,10 +12,13 @@ import { IonContent } from '@ionic/angular';
 })
 export class ElegirPersonajePage {
   readonly personajes = datos.Personajes;
+  seleccionado = this.personajes[0];
 
-  seleccionado = this.personajes[0].nombre;
-
-  seleccionar(nombre: string) {
-    this.seleccionado = nombre;
-  }
+  readonly temas: Record<string, string> = {
+    'Pirate Token de Fortnite': 'oro',
+    'Sung Jinwoo': 'sombras',
+    'Kiyotaka Ayanokouji': 'ajedrez',
+    'Marin Kitagawa': 'cosplay',
+    Sullivan: 'dormitorio',
+  };
 }
