@@ -1,0 +1,211 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&display=swap');
+
+:host {
+  display: block;
+}
+
+.page-content {
+  --background: #102417;
+  --color: #eaf6e3;
+}
+
+.page-bg {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 110%, rgba(90, 200, 80, 0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 35% at 50% -5%, rgba(180, 255, 140, 0.14) 0%, transparent 70%),
+    linear-gradient(180deg, #16351f 0%, #1c4528 35%, #1a4a2a 60%, #13331d 100%);
+}
+
+.page-wrapper {
+  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  text-align: center;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #b8e986;
+}
+
+.page-title {
+  margin: 0;
+  font-family: 'Cinzel Decorative', 'Cinzel', 'Times New Roman', serif;
+  font-size: clamp(36px, 8vw, 72px);
+  line-height: 1;
+  color: #8ee85a;
+  letter-spacing: 0.1em;
+  text-shadow:
+    0 0 18px rgba(140, 235, 90, 0.5),
+    0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.title-divider {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(360px, 80vw);
+  color: #9be564;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #6fbf4a 30%, #b8f07a 50%, #6fbf4a 70%, transparent);
+}
+
+.divider-diamond {
+  font-size: 10px;
+  color: #b8f07a;
+  text-shadow: 0 0 10px rgba(160, 240, 100, 0.8);
+}
+
+.options-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.option-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  background: rgba(10, 30, 15, 0.45);
+  border: 1px solid rgba(155, 229, 100, 0.25);
+  border-radius: 10px;
+  text-align: left;
+  color: inherit;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  font: inherit;
+}
+
+.option-row.static {
+  cursor: default;
+}
+
+.option-row:not(.static):hover,
+.option-row:not(.static):focus-visible {
+  border-color: rgba(184, 240, 122, 0.6);
+  background: rgba(20, 50, 28, 0.55);
+}
+
+.option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.option-name {
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #eef8e6;
+  letter-spacing: 0.04em;
+}
+
+.option-desc {
+  font-size: 13px;
+  color: #c9ddb9;
+  line-height: 1.4;
+}
+
+.option-toggle,
+.option-value {
+  min-width: 72px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-align: center;
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.option-toggle.on {
+  color: #143016;
+  background: #9be564;
+  box-shadow: 0 0 14px rgba(155, 229, 100, 0.35);
+}
+
+.option-toggle.off {
+  color: #d7ecd0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(215, 236, 208, 0.25);
+}
+
+.option-value {
+  color: #d9ff9a;
+  background: rgba(155, 229, 100, 0.1);
+  border: 1px solid rgba(155, 229, 100, 0.25);
+}
+
+.back-btn {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  color: #d7ecd0;
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-decoration: none;
+  text-transform: uppercase;
+  border: 1px solid rgba(155, 229, 100, 0.25);
+  border-radius: 8px;
+  background: rgba(10, 30, 15, 0.25);
+  transition: transform 0.18s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.back-btn:hover,
+.back-btn:focus-visible {
+  color: #f2ffe8;
+  border-color: rgba(184, 240, 122, 0.6);
+  transform: scale(1.03);
+}
+
+.btn-marker {
+  font-size: 10px;
+  color: #b8f07a;
+}
+
+@media (max-width: 560px) {
+  .option-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .option-toggle,
+  .option-value {
+    align-self: flex-end;
+  }
+}
