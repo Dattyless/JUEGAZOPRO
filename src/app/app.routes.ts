@@ -6,6 +6,14 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
+    path: 'logros',
+    loadComponent: () => import('./logros/logros.page').then((m) => m.LogrosPage),
+  },
+  {
+    path: 'opciones',
+    loadComponent: () => import('./opciones/opciones.page').then((m) => m.OpcionesPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
