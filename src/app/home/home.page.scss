@@ -567,3 +567,18 @@
     gap: 56px;
   }
 }
+
+.indice {
+  width: min(52rem, 94vw);
+  max-height: 85dvh;
+  padding: 0;
+  background: #16351f;
+  color: #eaf6e3;
+  border: 1px solid #65904f;
+  border-radius: 1rem;
+  text-align: left;
+}
+
+.indice::backdrop {
+  background: rgb(5 18 10 / 80%);
+}

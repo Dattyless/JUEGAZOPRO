@@ -23,7 +23,7 @@
         </div>
       </div>
 
-      <div class="map-area">
+      <div class="map-area" tabindex="0" role="region" aria-label="Recorrido de izquierda a derecha">
         <!-- uso un svg porque me deja dibujar el mapa con lineas y nodos y se adapta bien a la pantalla -->
         <svg
           class="map-svg"
@@ -114,8 +114,8 @@
           }
 
           <!-- estas etiquetas las pongo para marcar el inicio y el final del recorrido -->
-          <text [attr.x]="ancho / 2" [attr.y]="alto - 20" class="map-label">INICIO</text>
-          <text [attr.x]="ancho / 2" [attr.y]="28" class="map-label">CIMA</text>
+          <text [attr.x]="margenX" [attr.y]="alto / 2 + 52" class="map-label">INICIO</text>
+          <text [attr.x]="ancho - margenX" [attr.y]="alto / 2 + 52" class="map-label">CIMA</text>
         </svg>
       </div>
 

@@ -1,3 +1,4 @@
+import { IndexComponent } from './index.component';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular';
@@ -6,7 +7,7 @@ import { IonContent } from '@ionic/angular';
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [IonContent, RouterLink],
+  imports: [IonContent, RouterLink, IndexComponent],
 })
 export class HomePage {
   constructor() {}
