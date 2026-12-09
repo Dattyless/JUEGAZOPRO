@@ -17,15 +17,16 @@
             class="character-card"
             type="button"
             (click)="seleccionar(personaje.nombre)"
+            [attr.aria-pressed]="seleccionado === personaje.nombre"
             [class.selected]="seleccionado === personaje.nombre"
           >
             <div class="character-photo-wrap">
-              <img class="character-photo" [src]="personaje.foto" [alt]="personaje.nombre" loading="lazy" />
+              <img class="character-photo" [src]="personaje.imagen" [alt]="personaje.nombre" loading="lazy" />
               <div class="character-photo-overlay"></div>
             </div>
             <div class="character-info">
               <h2 class="character-name">{{ personaje.nombre }}</h2>
-              <p class="character-desc">{{ personaje.descripcion }}</p>
+              <p class="character-desc">{{ personaje.descripcionPersonaje }}</p>
             </div>
             <span class="character-status">
               {{ seleccionado === personaje.nombre ? 'Seleccionado' : 'Elegir' }}

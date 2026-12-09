@@ -72,7 +72,15 @@
           <span class="btn-marker right">◆</span>
         </button>
 
+        <button class="menu-btn" type="button" aria-haspopup="dialog" (click)="indice.showModal()">
+          <span class="btn-marker">◆</span>
+          <span class="btn-label">ÍNDICE</span>
+          <span class="btn-marker right">◆</span>
+        </button>
       </nav>
+      <dialog #indice class="indice" aria-labelledby="titulo-indice">
+        <app-index />
+      </dialog>
     </div>
   </div>
 </ion-content>
