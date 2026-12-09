@@ -14,6 +14,16 @@ export const routes: Routes = [
     loadComponent: () => import('./opciones/opciones.page').then((m) => m.OpcionesPage),
   },
   {
+    path: 'elegir-personaje',
+    loadComponent: () =>
+      import('./elegir-personaje/elegir-personaje.page').then((m) => m.ElegirPersonajePage),
+  },
+  {
+    path: 'elsuper-mapa',
+    loadComponent: () =>
+      import('./elsuper-mapa/elsuper-mapa.page').then((m) => m.ElsuperMapaPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

@@ -1,0 +1,135 @@
+<ion-content [fullscreen]="true" class="page-content">
+  <div class="page-bg">
+    <div class="page-wrapper">
+      <header class="page-header">
+        <p class="eyebrow">Explora el mundo</p>
+        <h1 class="page-title">EL SUPER MAPA</h1>
+        <div class="title-divider">
+          <span class="divider-line"></span>
+          <span class="divider-diamond">◆</span>
+          <span class="divider-line"></span>
+        </div>
+      </header>
+
+      <!-- esta leyenda la pongo para que se entienda rapido que significa cada color del mapa -->
+      <div class="map-legend">
+        <div class="legend-item">
+          <span class="legend-dot enemigo"></span>
+          <span>Enemigo</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot descanso"></span>
+          <span>Descanso</span>
+        </div>
+      </div>
+
+      <div class="map-area">
+        <!-- uso un svg porque me deja dibujar el mapa con lineas y nodos y se adapta bien a la pantalla -->
+        <svg
+          class="map-svg"
+          [attr.viewBox]="'0 0 ' + ancho + ' ' + alto"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Mapa de ruta con nodos de enemigo y descanso"
+        >
+          <defs>
+            <!-- este filtro lo dejo preparado por si quiero darle brillo a algun elemento del mapa -->
+            <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <!-- este fondo con degradado lo uso para que el mapa tenga profundidad y no se vea plano -->
+            <radialGradient id="bgMap" cx="50%" cy="50%" r="70%">
+              <stop offset="0%" stop-color="#2a5a35" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#102417" stop-opacity="0.0" />
+            </radialGradient>
+          </defs>
+
+          <!-- este rectangulo pinta el fondo del svg -->
+          <rect x="0" y="0" [attr.width]="ancho" [attr.height]="alto" rx="18" fill="url(#bgMap)" />
+
+          <!-- aqui recorro las conexiones para dibujar las rutas entre los nodos -->
+          @for (conexion of conexiones; track conexion.from + '-' + conexion.to) {
+            @if (getNodo(conexion.from); as desde) {
+              @if (getNodo(conexion.to); as hasta) {
+                <line
+                  [attr.x1]="desde.x"
+                  [attr.y1]="desde.y"
+                  [attr.x2]="hasta.x"
+                  [attr.y2]="hasta.y"
+                  class="map-line"
+                />
+              }
+            }
+          }
+
+          <!-- aqui pinto cada nodo y segun su tipo le pongo icono de enemigo o de descanso -->
+          @for (nodo of nodos; track nodo.id) {
+            <g class="map-node" [class.enemigo]="nodo.tipo === 'enemigo'" [class.descanso]="nodo.tipo === 'descanso'">
+              <circle
+                [attr.cx]="nodo.x"
+                [attr.cy]="nodo.y"
+                r="28"
+                class="node-glow"
+              />
+              <circle
+                [attr.cx]="nodo.x"
+                [attr.cy]="nodo.y"
+                r="24"
+                class="node-circle"
+              />
+              <circle
+                [attr.cx]="nodo.x"
+                [attr.cy]="nodo.y"
+                r="18"
+                class="node-inner"
+              />
+
+              <!-- si el nodo es enemigo dibujo una calavera simple para identificarlo -->
+              @if (nodo.tipo === 'enemigo') {
+                <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y - 2" r="7" class="icon-skull" />
+                <rect [attr.x]="nodo.x - 6" [attr.y]="nodo.y + 3" width="12" height="6" rx="2" class="icon-skull" />
+                <circle [attr.cx]="nodo.x - 2.5" [attr.cy]="nodo.y - 3" r="1.2" class="icon-eye" />
+                <circle [attr.cx]="nodo.x + 2.5" [attr.cy]="nodo.y - 3" r="1.2" class="icon-eye" />
+              }
+
+              <!-- si el nodo es descanso dibujo una hoguera para que se note que es una zona segura -->
+              @if (nodo.tipo === 'descanso') {
+                <path
+                  [attr.d]="'M ' + nodo.x + ' ' + (nodo.y - 10) + ' C ' + (nodo.x + 8) + ' ' + (nodo.y - 2) + ', ' + (nodo.x + 6) + ' ' + (nodo.y + 5) + ', ' + nodo.x + ' ' + (nodo.y + 8) + ' C ' + (nodo.x - 6) + ' ' + (nodo.y + 5) + ', ' + (nodo.x - 8) + ' ' + (nodo.y - 2) + ', ' + nodo.x + ' ' + (nodo.y - 10) + ' Z'"
+                  class="icon-fire"
+                />
+                <path
+                  [attr.d]="'M ' + nodo.x + ' ' + (nodo.y - 4) + ' C ' + (nodo.x + 4) + ' ' + (nodo.y) + ', ' + (nodo.x + 3) + ' ' + (nodo.y + 4) + ', ' + nodo.x + ' ' + (nodo.y + 7) + ' C ' + (nodo.x - 3) + ' ' + (nodo.y + 4) + ', ' + (nodo.x - 4) + ' ' + (nodo.y) + ', ' + nodo.x + ' ' + (nodo.y - 4) + ' Z'"
+                  class="icon-fire-inner"
+                />
+                <line [attr.x1]="nodo.x - 10" [attr.y1]="nodo.y + 10" [attr.x2]="nodo.x + 10" [attr.y2]="nodo.y + 10" class="icon-wood" />
+                <line [attr.x1]="nodo.x - 8" [attr.y1]="nodo.y + 13" [attr.x2]="nodo.x + 8" [attr.y2]="nodo.y + 7" class="icon-wood" />
+              }
+            </g>
+          }
+
+          <!-- estas etiquetas las pongo para marcar el inicio y el final del recorrido -->
+          <text [attr.x]="ancho / 2" [attr.y]="alto - 20" class="map-label">INICIO</text>
+          <text [attr.x]="ancho / 2" [attr.y]="28" class="map-label">CIMA</text>
+        </svg>
+      </div>
+
+      <div class="actions-row">
+        <a class="back-btn" routerLink="/elegir-personaje">
+          <span class="btn-marker">◀</span>
+          <span>VOLVER</span>
+        </a>
+        <!-- este boton me sirve para generar otro mapa y probar que la aleatoriedad funciona -->
+        <button class="next-btn" type="button" (click)="generarMapa()">
+          <span>GENERAR MAPA</span>
+          <span class="btn-marker">↻</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</ion-content>
