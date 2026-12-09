@@ -27,7 +27,7 @@ interface ConexionMapa {
   imports: [IonContent, RouterLink],
 })
 export class ElsuperMapaPage {
-  // aqui guardo los nodos separados por pisos para organizar el mapa de abajo a arriba
+  // aqui guardo los nodos separados por pisos para organizar el mapa de izquierda a derecha
   pisos: NodoMapa[][] = [];
   // aqui dejo todos los nodos juntos porque asi me resulta mas facil recorrerlos en el html
   nodos: NodoMapa[] = [];
@@ -35,9 +35,9 @@ export class ElsuperMapaPage {
   conexiones: ConexionMapa[] = [];
 
   // esto controla el tamaño del dibujo para que el mapa no ocupe tanto y no haya que hacer tanto scroll
-  readonly ancho = 700;
-  readonly alto = 620;
-  readonly margenX = 100;
+  readonly ancho = 840;
+  readonly alto = 360;
+  readonly margenX = 55;
   readonly margenY = 70;
 
   constructor() {
@@ -52,20 +52,16 @@ export class ElsuperMapaPage {
     this.conexiones = [];
 
     const totalPisos = 7;
-    // calculo la separacion vertical entre pisos para repartirlos de forma uniforme
-    const espacioY = (this.alto - this.margenY * 2) / (totalPisos - 1);
+    const espacioX = (this.ancho - this.margenX * 2) / (totalPisos - 1);
 
     for (let piso = 0; piso < totalPisos; piso++) {
       const cantidad = this.cantidadNodosPorPiso(piso, totalPisos);
       const fila: NodoMapa[] = [];
-      // calculo el espacio horizontal segun cuantos nodos haya en ese piso
-      const espacioX = (this.ancho - this.margenX * 2) / Math.max(cantidad - 1, 1);
+      const x = this.margenX + piso * espacioX;
+      const espacioY = (this.alto - this.margenY * 2) / Math.max(cantidad - 1, 1);
 
       for (let i = 0; i < cantidad; i++) {
-        // si solo hay un nodo lo pongo en el centro y si hay varios los reparto
-        const x = cantidad === 1 ? this.ancho / 2 : this.margenX + espacioX * i;
-        // resto el piso para que el mapa vaya subiendo hacia arriba como en slay the spire
-        const y = this.alto - this.margenY - piso * espacioY;
+        const y = cantidad === 1 ? this.alto / 2 : this.margenY + i * espacioY;
         const nodo: NodoMapa = {
           id: `p${piso}-n${i}`,
           tipo: 'enemigo',

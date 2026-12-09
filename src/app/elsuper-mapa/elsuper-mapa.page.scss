@@ -125,10 +125,11 @@
   border-radius: 16px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
   padding: 14px;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .map-svg {
+  min-width: 640px;
   width: 100%;
   height: auto;
   display: block;
