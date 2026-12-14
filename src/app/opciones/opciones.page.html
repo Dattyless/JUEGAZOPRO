@@ -1,0 +1,50 @@
+<ion-content [fullscreen]="true" class="page-content">
+  <div class="page-bg">
+    <div class="page-wrapper">
+      <header class="page-header">
+        <p class="eyebrow">Ajustes del juego</p>
+        <h1 class="page-title">OPCIONES</h1>
+        <div class="title-divider">
+          <span class="divider-line"></span>
+          <span class="divider-diamond">◆</span>
+          <span class="divider-line"></span>
+        </div>
+      </header>
+
+      <div class="options-list">
+        <button class="option-row" type="button" (click)="toggleMusica()">
+          <div class="option-info">
+            <span class="option-name">Música</span>
+            <span class="option-desc">Activa o desactiva la música del juego.</span>
+          </div>
+          <span class="option-toggle" [class.on]="musica" [class.off]="!musica">
+            {{ musica ? 'ON' : 'OFF' }}
+          </span>
+        </button>
+
+        <button class="option-row" type="button" (click)="toggleSonido()">
+          <div class="option-info">
+            <span class="option-name">Sonido</span>
+            <span class="option-desc">Activa o desactiva los efectos de sonido.</span>
+          </div>
+          <span class="option-toggle" [class.on]="sonido" [class.off]="!sonido">
+            {{ sonido ? 'ON' : 'OFF' }}
+          </span>
+        </button>
+
+        <div class="option-row static">
+          <div class="option-info">
+            <span class="option-name">Idioma</span>
+            <span class="option-desc">Idioma actual del juego.</span>
+          </div>
+          <span class="option-value">Español</span>
+        </div>
+      </div>
+
+      <a class="back-btn" routerLink="/home">
+        <span class="btn-marker">◀</span>
+        <span>VOLVER</span>
+      </a>
+    </div>
+  </div>
+</ion-content>
