@@ -22,7 +22,7 @@
 }
 
 .page-wrapper {
-  width: min(760px, 100%);
+  width: min(980px, 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -83,7 +83,7 @@
 /* Legend */
 .map-legend {
   display: flex;
-  gap: 24px;
+  gap: 20px;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
@@ -108,13 +108,48 @@
 }
 
 .legend-dot.enemigo {
-  background: #d96a5a;
-  box-shadow: 0 0 10px rgba(217, 106, 90, 0.6);
+  background: #ff5f5f;
+  box-shadow: 0 0 10px rgba(255, 95, 95, 0.75);
+}
+
+.legend-dot.elite {
+  background: #c05bff;
+  box-shadow: 0 0 10px rgba(192, 91, 255, 0.8);
 }
 
 .legend-dot.descanso {
-  background: #f2b45c;
-  box-shadow: 0 0 10px rgba(242, 180, 92, 0.6);
+  background: #ff8a42;
+  box-shadow: 0 0 10px rgba(255, 138, 66, 0.75);
+}
+
+.legend-dot.tienda {
+  background: #ffd166;
+  box-shadow: 0 0 10px rgba(255, 209, 102, 0.85);
+}
+
+.legend-dot.reliquia {
+  background: #4dafff;
+  box-shadow: 0 0 10px rgba(77, 175, 255, 0.85);
+}
+
+.legend-dot.random {
+  background: #1a1a1a;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.legend-dot.boss {
+  background: #ff1f1f;
+  box-shadow: 0 0 12px rgba(255, 30, 30, 0.9);
+}
+
+.map-hint {
+  margin: -4px 0 0;
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #cfe8c2;
+  opacity: 0.9;
 }
 
 /* Map */
@@ -129,17 +164,32 @@
 }
 
 .map-svg {
-  min-width: 640px;
+  min-width: 920px;
   width: 100%;
   height: auto;
   display: block;
 }
 
 .map-line {
-  stroke: rgba(220, 240, 200, 0.35);
-  stroke-width: 3;
+  stroke: rgba(220, 240, 200, 0.16);
+  stroke-width: 2.5;
   stroke-linecap: round;
-  stroke-dasharray: 8 8;
+  stroke-dasharray: 7 8;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+}
+
+.map-line.disponible {
+  stroke: #d9ff9a;
+  stroke-width: 4.5;
+  stroke-dasharray: 10 6;
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(217, 255, 154, 0.75));
+}
+
+.map-line.recorrida {
+  stroke: rgba(184, 240, 122, 0.85);
+  stroke-width: 4;
+  stroke-dasharray: none;
 }
 
 .map-label {
@@ -152,30 +202,125 @@
 }
 
 /* Nodes */
+.map-node {
+  cursor: default;
+  opacity: 0.45;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.map-node.visitado {
+  opacity: 0.95;
+}
+
+.map-node.actual {
+  opacity: 1;
+}
+
+.map-node.disponible {
+  opacity: 1;
+  cursor: pointer;
+}
+
+.node-choice-ring {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.map-node.disponible .node-choice-ring {
+  stroke: #d9ff9a;
+  filter: drop-shadow(0 0 8px rgba(217, 255, 154, 0.9));
+  animation: pulse-choice 1.4s ease-in-out infinite;
+}
+
+.map-node.disponible:hover .node-circle,
+.map-node.disponible:focus-visible .node-circle {
+  filter: brightness(1.15);
+}
+
 .node-glow {
   fill: transparent;
 }
 
 .map-node.enemigo .node-glow {
-  fill: rgba(217, 106, 90, 0.18);
+  fill: rgba(255, 95, 95, 0.2);
+}
+
+.map-node.elite .node-glow {
+  fill: rgba(192, 91, 255, 0.24);
 }
 
 .map-node.descanso .node-glow {
-  fill: rgba(242, 180, 92, 0.18);
+  fill: rgba(255, 138, 66, 0.2);
+}
+
+.map-node.tienda .node-glow {
+  fill: rgba(255, 209, 102, 0.22);
+}
+
+.map-node.reliquia .node-glow {
+  fill: rgba(77, 175, 255, 0.22);
+}
+
+.map-node.random .node-glow {
+  fill: rgba(40, 40, 40, 0.35);
+}
+
+.map-node.boss .node-glow {
+  fill: rgba(255, 20, 20, 0.28);
 }
 
 .node-circle {
   stroke-width: 2.5;
+  transition: filter 0.2s ease, stroke-width 0.2s ease;
 }
 
 .map-node.enemigo .node-circle {
-  fill: #5a2a26;
-  stroke: #e07a6a;
+  fill: #6a2424;
+  stroke: #ff6b6b;
+}
+
+.map-node.elite .node-circle {
+  fill: #4a1f6b;
+  stroke: #d08aff;
 }
 
 .map-node.descanso .node-circle {
-  fill: #5a4322;
-  stroke: #f2c06a;
+  fill: #6a3a18;
+  stroke: #ffab63;
+}
+
+.map-node.tienda .node-circle {
+  fill: #5a4415;
+  stroke: #ffd86f;
+}
+
+.map-node.reliquia .node-circle {
+  fill: #163d63;
+  stroke: #72c2ff;
+}
+
+.map-node.random .node-circle {
+  fill: #1b1b1b;
+  stroke: #d6d6d6;
+}
+
+.map-node.boss .node-circle {
+  fill: #5a0000;
+  stroke: #ff2a2a;
+  stroke-width: 3;
+}
+
+.map-node.actual .node-circle {
+  stroke: #f4ffe8;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 8px rgba(244, 255, 232, 0.55));
+}
+
+.map-node.disponible .node-circle {
+  stroke-width: 3.2;
 }
 
 .node-inner {
@@ -193,6 +338,19 @@
   fill: #5a2a26;
 }
 
+/* Elite icon */
+.icon-elite-skull {
+  fill: #f3e6ff;
+}
+
+.icon-elite-horn {
+  fill: #d89cff;
+}
+
+.icon-elite-eye {
+  fill: #4a1f6b;
+}
+
 /* Rest icon */
 .icon-fire {
   fill: #ffb85c;
@@ -206,6 +364,81 @@
   stroke: #b07a4a;
   stroke-width: 2.2;
   stroke-linecap: round;
+}
+
+/* Shop icon */
+.icon-shop {
+  fill: #fff3bf;
+}
+
+.icon-shop-handle {
+  fill: none;
+  stroke: #fff3bf;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.icon-shop-top {
+  stroke: #ffe08a;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* Relic icon */
+.icon-relic-lid {
+  fill: #dff1ff;
+  stroke: #8fcfff;
+  stroke-width: 1;
+}
+
+.icon-relic {
+  fill: #cfeaff;
+  stroke: #8fcfff;
+  stroke-width: 1;
+}
+
+.icon-relic-lock {
+  fill: #1f5f96;
+}
+
+/* Random icon */
+.icon-random {
+  fill: #ffffff;
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  font-size: 24px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* Boss icon */
+.icon-boss-skull {
+  fill: #ffe3e3;
+}
+
+.icon-boss-horn {
+  fill: #ff4a4a;
+}
+
+.icon-boss-eye {
+  fill: #8a0000;
+}
+
+.icon-boss-tooth {
+  stroke: #8a0000;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+@keyframes pulse-choice {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
 }
 
 /* Actions */
