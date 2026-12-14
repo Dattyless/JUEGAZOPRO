@@ -11,6 +11,15 @@
         </div>
       </header>
 
+      <div class="act-switcher" aria-label="Selector de acto">
+        <button type="button" class="act-btn" [class.active]="acto === 1" (click)="cambiarActo(1)">
+          ACTO 1
+        </button>
+        <button type="button" class="act-btn" [class.active]="acto === 2" (click)="cambiarActo(2)">
+          ACTO 2
+        </button>
+      </div>
+
       <!-- esta leyenda la pongo para que se entienda rapido que significa cada color del mapa -->
       <div class="map-legend">
         <div class="legend-item">
@@ -31,15 +40,33 @@
         </div>
         <div class="legend-item">
           <span class="legend-dot reliquia"></span>
-          <span>Reliquia</span>
+          <span>Cofre</span>
         </div>
         <div class="legend-item">
           <span class="legend-dot random"></span>
-          <span>Random</span>
+          <span>Evento</span>
         </div>
         <div class="legend-item">
           <span class="legend-dot boss"></span>
           <span>Boss</span>
+        </div>
+      </div>
+
+      <div class="map-status">
+        <div class="status-card">
+          <span class="status-label">Acto</span>
+          <strong class="status-value">{{ nombreActo }}</strong>
+        </div>
+        <div class="status-card">
+          <span class="status-label">Nodo actual</span>
+          <strong class="status-value">{{ tipoActualNombre }}</strong>
+        </div>
+        <div class="status-card status-card-wide">
+          <span class="status-label">Progreso</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" [style.width.%]="progreso"></div>
+          </div>
+          <strong class="status-value status-value-small">{{ progreso }}%</strong>
         </div>
       </div>
 
@@ -52,10 +79,9 @@
           [attr.viewBox]="'0 0 ' + ancho + ' ' + alto"
           xmlns="http://www.w3.org/2000/svg"
           role="img"
-          aria-label="Mapa de ruta con nodos de enemigo, elite, descanso, tienda, reliquia y random"
+          aria-label="Mapa procedural por acto con caminos, combates, eventos, tiendas, cofres, élites y boss"
         >
           <defs>
-            <!-- este filtro lo dejo preparado por si quiero darle brillo a algun elemento del mapa -->
             <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="3" result="blur" />
               <feMerge>
@@ -64,37 +90,50 @@
               </feMerge>
             </filter>
 
-            <!-- este fondo con degradado lo uso para que el mapa tenga profundidad y no se vea plano -->
-            <radialGradient id="bgMap" cx="50%" cy="50%" r="70%">
-              <stop offset="0%" stop-color="#2a5a35" stop-opacity="0.55" />
+            <radialGradient id="bgMap" cx="50%" cy="45%" r="75%">
+              <stop offset="0%" stop-color="#2f6a3e" stop-opacity="0.55" />
               <stop offset="100%" stop-color="#102417" stop-opacity="0.0" />
             </radialGradient>
+
+            <linearGradient id="pathActive" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#d9ff9a" />
+              <stop offset="100%" stop-color="#8ee85a" />
+            </linearGradient>
           </defs>
 
           <!-- este rectangulo pinta el fondo del svg -->
           <rect x="0" y="0" [attr.width]="ancho" [attr.height]="alto" rx="18" fill="url(#bgMap)" />
 
+          <!-- unas estrellas suaves para darle ambiente sin distraer -->
+          <g class="map-stars" aria-hidden="true">
+            <circle cx="90" cy="70" r="1.5" />
+            <circle cx="260" cy="120" r="1" />
+            <circle cx="420" cy="60" r="1.8" />
+            <circle cx="640" cy="95" r="1.2" />
+            <circle cx="860" cy="70" r="1.6" />
+            <circle cx="1080" cy="110" r="1.1" />
+            <circle cx="1280" cy="60" r="1.7" />
+            <circle cx="180" cy="540" r="1.3" />
+            <circle cx="520" cy="560" r="1.6" />
+            <circle cx="820" cy="530" r="1.1" />
+            <circle cx="1180" cy="560" r="1.5" />
+          </g>
+
           <!-- aqui recorro las conexiones para dibujar las rutas entre los nodos -->
           @for (conexion of conexiones; track conexion.from + '-' + conexion.to) {
-            @if (getNodo(conexion.from); as desde) {
-              @if (getNodo(conexion.to); as hasta) {
-                <line
-                  [attr.x1]="desde.x"
-                  [attr.y1]="desde.y"
-                  [attr.x2]="hasta.x"
-                  [attr.y2]="hasta.y"
-                  class="map-line"
-                  [class.disponible]="conexionDisponible(conexion)"
-                  [class.recorrida]="conexionRecorrida(conexion)"
-                />
-              }
-            }
+            <path
+              [attr.d]="getConexionPath(conexion)"
+              class="map-line"
+              [class.disponible]="conexionDisponible(conexion)"
+              [class.recorrida]="conexionRecorrida(conexion)"
+            />
           }
 
           <!-- aqui pinto cada nodo y segun su tipo le pongo su icono para identificarlo rapido -->
           @for (nodo of nodos; track nodo.id) {
             <g
               class="map-node"
+              [class.inicio]="nodo.tipo === 'inicio'"
               [class.enemigo]="nodo.tipo === 'enemigo'"
               [class.descanso]="nodo.tipo === 'descanso'"
               [class.elite]="nodo.tipo === 'elite'"
@@ -108,31 +147,20 @@
               (click)="seleccionarNodo(nodo)"
             >
               <!-- este anillo extra se usa para resaltar las opciones que puede elegir el jugador -->
-              <circle
-                [attr.cx]="nodo.x"
-                [attr.cy]="nodo.y"
-                r="34"
-                class="node-choice-ring"
-              />
+              <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y" r="28" class="node-choice-ring" />
+              <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y" r="24" class="node-glow" />
+              <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y" r="20" class="node-circle" />
+              <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y" r="15" class="node-inner" />
 
-              <circle
-                [attr.cx]="nodo.x"
-                [attr.cy]="nodo.y"
-                r="28"
-                class="node-glow"
-              />
-              <circle
-                [attr.cx]="nodo.x"
-                [attr.cy]="nodo.y"
-                r="24"
-                class="node-circle"
-              />
-              <circle
-                [attr.cx]="nodo.x"
-                [attr.cy]="nodo.y"
-                r="18"
-                class="node-inner"
-              />
+              @if (esActual(nodo.id)) {
+                <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y" r="32" class="node-current-halo" />
+                <text [attr.x]="nodo.x - 32" [attr.y]="nodo.y + 4" class="node-current-label">TÚ</text>
+              }
+
+              @if (nodo.tipo === 'inicio') {
+                <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y" r="6" class="icon-start" />
+                <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y" r="2.5" class="icon-start-inner" />
+              }
 
               <!-- si el nodo es enemigo dibujo una calavera simple para identificarlo -->
               @if (nodo.tipo === 'enemigo') {
@@ -144,14 +172,8 @@
 
               <!-- si el nodo es elite dibujo una calavera con pinchos para que parezca mas fuerte que un enemigo normal -->
               @if (nodo.tipo === 'elite') {
-                <path
-                  [attr.d]="'M ' + (nodo.x - 8) + ' ' + (nodo.y - 4) + ' L ' + (nodo.x - 11) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x - 4) + ' ' + (nodo.y - 8) + ' Z'"
-                  class="icon-elite-horn"
-                />
-                <path
-                  [attr.d]="'M ' + (nodo.x + 8) + ' ' + (nodo.y - 4) + ' L ' + (nodo.x + 11) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x + 4) + ' ' + (nodo.y - 8) + ' Z'"
-                  class="icon-elite-horn"
-                />
+                <path [attr.d]="'M ' + (nodo.x - 8) + ' ' + (nodo.y - 4) + ' L ' + (nodo.x - 11) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x - 4) + ' ' + (nodo.y - 8) + ' Z'" class="icon-elite-horn" />
+                <path [attr.d]="'M ' + (nodo.x + 8) + ' ' + (nodo.y - 4) + ' L ' + (nodo.x + 11) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x + 4) + ' ' + (nodo.y - 8) + ' Z'" class="icon-elite-horn" />
                 <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y - 1" r="8" class="icon-elite-skull" />
                 <rect [attr.x]="nodo.x - 6" [attr.y]="nodo.y + 4" width="12" height="6" rx="2" class="icon-elite-skull" />
                 <circle [attr.cx]="nodo.x - 2.5" [attr.cy]="nodo.y - 2" r="1.5" class="icon-elite-eye" />
@@ -160,37 +182,22 @@
 
               <!-- si el nodo es descanso dibujo una hoguera para que se note que es una zona segura -->
               @if (nodo.tipo === 'descanso') {
-                <path
-                  [attr.d]="'M ' + nodo.x + ' ' + (nodo.y - 10) + ' C ' + (nodo.x + 8) + ' ' + (nodo.y - 2) + ', ' + (nodo.x + 6) + ' ' + (nodo.y + 5) + ', ' + nodo.x + ' ' + (nodo.y + 8) + ' C ' + (nodo.x - 6) + ' ' + (nodo.y + 5) + ', ' + (nodo.x - 8) + ' ' + (nodo.y - 2) + ', ' + nodo.x + ' ' + (nodo.y - 10) + ' Z'"
-                  class="icon-fire"
-                />
-                <path
-                  [attr.d]="'M ' + nodo.x + ' ' + (nodo.y - 4) + ' C ' + (nodo.x + 4) + ' ' + (nodo.y) + ', ' + (nodo.x + 3) + ' ' + (nodo.y + 4) + ', ' + nodo.x + ' ' + (nodo.y + 7) + ' C ' + (nodo.x - 3) + ' ' + (nodo.y + 4) + ', ' + (nodo.x - 4) + ' ' + (nodo.y) + ', ' + nodo.x + ' ' + (nodo.y - 4) + ' Z'"
-                  class="icon-fire-inner"
-                />
+                <path [attr.d]="'M ' + nodo.x + ' ' + (nodo.y - 10) + ' C ' + (nodo.x + 8) + ' ' + (nodo.y - 2) + ', ' + (nodo.x + 6) + ' ' + (nodo.y + 5) + ', ' + nodo.x + ' ' + (nodo.y + 8) + ' C ' + (nodo.x - 6) + ' ' + (nodo.y + 5) + ', ' + (nodo.x - 8) + ' ' + (nodo.y - 2) + ', ' + nodo.x + ' ' + (nodo.y - 10) + ' Z'" class="icon-fire" />
+                <path [attr.d]="'M ' + nodo.x + ' ' + (nodo.y - 4) + ' C ' + (nodo.x + 4) + ' ' + (nodo.y) + ', ' + (nodo.x + 3) + ' ' + (nodo.y + 4) + ', ' + nodo.x + ' ' + (nodo.y + 7) + ' C ' + (nodo.x - 3) + ' ' + (nodo.y + 4) + ', ' + (nodo.x - 4) + ' ' + (nodo.y) + ', ' + nodo.x + ' ' + (nodo.y - 4) + ' Z'" class="icon-fire-inner" />
                 <line [attr.x1]="nodo.x - 10" [attr.y1]="nodo.y + 10" [attr.x2]="nodo.x + 10" [attr.y2]="nodo.y + 10" class="icon-wood" />
                 <line [attr.x1]="nodo.x - 8" [attr.y1]="nodo.y + 13" [attr.x2]="nodo.x + 8" [attr.y2]="nodo.y + 7" class="icon-wood" />
               }
 
               <!-- si el nodo es tienda dibujo una bolsa para indicar que aqui se puede comprar -->
               @if (nodo.tipo === 'tienda') {
-                <path
-                  [attr.d]="'M ' + (nodo.x - 4) + ' ' + (nodo.y - 2) + ' C ' + (nodo.x - 4) + ' ' + (nodo.y - 9) + ', ' + (nodo.x + 4) + ' ' + (nodo.y - 9) + ', ' + (nodo.x + 4) + ' ' + (nodo.y - 2)"
-                  class="icon-shop-handle"
-                />
-                <path
-                  [attr.d]="'M ' + (nodo.x - 8) + ' ' + (nodo.y - 2) + ' L ' + (nodo.x - 6) + ' ' + (nodo.y + 9) + ' L ' + (nodo.x + 6) + ' ' + (nodo.y + 9) + ' L ' + (nodo.x + 8) + ' ' + (nodo.y - 2) + ' Z'"
-                  class="icon-shop"
-                />
+                <path [attr.d]="'M ' + (nodo.x - 4) + ' ' + (nodo.y - 2) + ' C ' + (nodo.x - 4) + ' ' + (nodo.y - 9) + ', ' + (nodo.x + 4) + ' ' + (nodo.y - 9) + ', ' + (nodo.x + 4) + ' ' + (nodo.y - 2)" class="icon-shop-handle" />
+                <path [attr.d]="'M ' + (nodo.x - 8) + ' ' + (nodo.y - 2) + ' L ' + (nodo.x - 6) + ' ' + (nodo.y + 9) + ' L ' + (nodo.x + 6) + ' ' + (nodo.y + 9) + ' L ' + (nodo.x + 8) + ' ' + (nodo.y - 2) + ' Z'" class="icon-shop" />
                 <line [attr.x1]="nodo.x - 6.5" [attr.y1]="nodo.y - 2" [attr.x2]="nodo.x + 6.5" [attr.y2]="nodo.y - 2" class="icon-shop-top" />
               }
 
               <!-- si el nodo es reliquia dibujo un cofre para representar el premio -->
               @if (nodo.tipo === 'reliquia') {
-                <path
-                  [attr.d]="'M ' + (nodo.x - 9) + ' ' + (nodo.y - 1) + ' L ' + (nodo.x - 6) + ' ' + (nodo.y - 8) + ' L ' + (nodo.x + 6) + ' ' + (nodo.y - 8) + ' L ' + (nodo.x + 9) + ' ' + (nodo.y - 1) + ' Z'"
-                  class="icon-relic-lid"
-                />
+                <path [attr.d]="'M ' + (nodo.x - 9) + ' ' + (nodo.y - 1) + ' L ' + (nodo.x - 6) + ' ' + (nodo.y - 8) + ' L ' + (nodo.x + 6) + ' ' + (nodo.y - 8) + ' L ' + (nodo.x + 9) + ' ' + (nodo.y - 1) + ' Z'" class="icon-relic-lid" />
                 <rect [attr.x]="nodo.x - 9" [attr.y]="nodo.y - 1" width="18" height="10" rx="2" class="icon-relic" />
                 <rect [attr.x]="nodo.x - 2" [attr.y]="nodo.y + 1" width="4" height="4" rx="1" class="icon-relic-lock" />
               }
@@ -202,14 +209,8 @@
 
               <!-- si el nodo es boss dibujo una calavera mas grande para marcar el jefe final -->
               @if (nodo.tipo === 'boss') {
-                <path
-                  [attr.d]="'M ' + (nodo.x - 10) + ' ' + (nodo.y - 2) + ' L ' + (nodo.x - 14) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x - 6) + ' ' + (nodo.y - 7) + ' Z'"
-                  class="icon-boss-horn"
-                />
-                <path
-                  [attr.d]="'M ' + (nodo.x + 10) + ' ' + (nodo.y - 2) + ' L ' + (nodo.x + 14) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x + 6) + ' ' + (nodo.y - 7) + ' Z'"
-                  class="icon-boss-horn"
-                />
+                <path [attr.d]="'M ' + (nodo.x - 10) + ' ' + (nodo.y - 2) + ' L ' + (nodo.x - 14) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x - 6) + ' ' + (nodo.y - 7) + ' Z'" class="icon-boss-horn" />
+                <path [attr.d]="'M ' + (nodo.x + 10) + ' ' + (nodo.y - 2) + ' L ' + (nodo.x + 14) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x + 6) + ' ' + (nodo.y - 7) + ' Z'" class="icon-boss-horn" />
                 <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y - 1" r="9" class="icon-boss-skull" />
                 <rect [attr.x]="nodo.x - 7" [attr.y]="nodo.y + 5" width="14" height="7" rx="2" class="icon-boss-skull" />
                 <circle [attr.cx]="nodo.x - 3" [attr.cy]="nodo.y - 2" r="1.8" class="icon-boss-eye" />
@@ -221,8 +222,8 @@
           }
 
           <!-- estas etiquetas las pongo para marcar el inicio y el final del recorrido -->
-          <text [attr.x]="margenX" [attr.y]="alto / 2 + 52" class="map-label">INICIO</text>
-          <text [attr.x]="ancho - margenX" [attr.y]="alto / 2 + 52" class="map-label">CIMA</text>
+          <text [attr.x]="ancho / 2" [attr.y]="26" class="map-label">NEOW</text>
+          <text [attr.x]="ancho / 2" [attr.y]="alto - 10" class="map-label boss-label">BOSS</text>
         </svg>
       </div>
 
@@ -231,11 +232,6 @@
           <span class="btn-marker">◀</span>
           <span>VOLVER</span>
         </a>
-        <!-- este boton me sirve para generar otro mapa y probar que la aleatoriedad funciona -->
-        <button class="next-btn" type="button" (click)="generarMapa()">
-          <span>GENERAR MAPA</span>
-          <span class="btn-marker">↻</span>
-        </button>
       </div>
     </div>
   </div>
