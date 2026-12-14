@@ -1,5 +1,5 @@
 <ion-content [fullscreen]="true">
-  <main class="escena" [attr.data-tema]="temas[seleccionado.nombre]">
+  <main class="escena" [attr.data-tema]="temas[seleccionado.nombre]" [style.--dir]="direccion">
     <div class="decorado" aria-hidden="true">
       @switch (temas[seleccionado.nombre]) {
         @case ('oro') {
@@ -19,39 +19,52 @@
         }
       }
       <canvas #lienzo class="efectos"></canvas>
+      @for (personaje of [seleccionado]; track personaje.nombre) {
+        <div class="barrido"></div>
+      }
     </div>
 
     <header><h1>Elegir personaje</h1></header>
-    <div class="presentacion">
+    <div class="presentacion" (pointerdown)="empezarToque($event)" (pointerup)="terminarToque($event)">
       <div #retrato class="retrato">
         @for (personaje of [seleccionado]; track personaje.nombre) {
-          <img [src]="personaje.imagen" [alt]="personaje.nombre" />
+          <img [src]="personaje.imagen" [alt]="personaje.nombre" draggable="false" />
         }
       </div>
       <article aria-live="polite" aria-atomic="true">
-        <h2>{{ seleccionado.nombre }}</h2>
-        <dl>
-          <div><dt>Vida máxima</dt><dd><span aria-hidden="true">♥</span> {{ seleccionado.vidaMaxima }}</dd></div>
-          <div><dt>Monedas iniciales</dt><dd><i aria-hidden="true"></i> {{ seleccionado.monedasIniciales }}</dd></div>
-        </dl>
-        <p>{{ seleccionado.descripcionPersonaje }}</p>
-        <section>
-          <small>Habilidad</small>
-          <h3>{{ seleccionado.habilidad }}</h3>
-          <p>{{ seleccionado.descripcionHabilidad }}</p>
-        </section>
+        @for (personaje of [seleccionado]; track personaje.nombre) {
+          <h2>{{ personaje.nombre }}</h2>
+          <dl>
+            <div>
+              <dt>Vida máxima</dt><dd><span aria-hidden="true">♥</span> {{ personaje.vidaMaxima }}</dd>
+              <span class="barra vida" aria-hidden="true"><span [style.--valor]="personaje.vidaMaxima / maxVida"></span></span>
+            </div>
+            <div>
+              <dt>Monedas iniciales</dt><dd><i aria-hidden="true"></i> {{ personaje.monedasIniciales }}</dd>
+              <span class="barra monedas" aria-hidden="true"><span [style.--valor]="personaje.monedasIniciales / maxMonedas"></span></span>
+            </div>
+          </dl>
+          <p>{{ personaje.descripcionPersonaje }}</p>
+          <section>
+            <small>Habilidad</small>
+            <h3>{{ personaje.habilidad }}</h3>
+            <p>{{ personaje.descripcionHabilidad }}</p>
+          </section>
+        }
       </article>
     </div>
 
     <footer>
       <a routerLink="/home" class="volver">‹ Volver</a>
       <div class="miniaturas" role="group" aria-label="Personajes">
+        <button type="button" class="flecha" (click)="mover(-1)" aria-label="Personaje anterior" title="Anterior (←)">‹</button>
         @for (personaje of personajes; track personaje.nombre) {
-          <button type="button" (click)="seleccionar(personaje)"
+          <button #mini type="button" class="mini" (click)="seleccionar(personaje)"
             [attr.aria-pressed]="seleccionado === personaje" [attr.aria-label]="personaje.nombre" [title]="personaje.nombre">
-            <img [src]="personaje.imagen" alt="" />
+            <img [src]="personaje.imagen" alt="" draggable="false" />
           </button>
         }
+        <button type="button" class="flecha" (click)="mover(1)" aria-label="Personaje siguiente" title="Siguiente (→)">›</button>
       </div>
       <a routerLink="/elsuper-mapa" class="continuar">Continuar ›</a>
     </footer>
