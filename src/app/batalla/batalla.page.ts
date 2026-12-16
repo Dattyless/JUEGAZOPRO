@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, inject, ViewChild } from '@angular/core';
 import { IonContent, NavController } from '@ionic/angular';
 
 import medidas from './medidas-figuras.json';
@@ -52,12 +52,19 @@ export class BatallaPage {
   readonly marcoRival = encuadre(this.enemigo?.imagen);
 
   combate?: Combate;
+  get recompensa() { return this.encuentro?.recompensa ?? 0; }
+
+  @ViewChild('victoria')
+  set victoria(panel: ElementRef<HTMLDialogElement> | undefined) {
+    panel?.nativeElement.showModal();
+  }
 
   constructor() {
     if (!this.personaje || !this.enemigo || !this.encuentro) return;
     const c = this.encuentro.combate;
     if (c && valido(c, this.partida.mazo.length, this.personaje.energiaMaxima)) {
       this.combate = c;
+      if (c.vidaRival === 0 && this.encuentro.recompensa == null) this.guardar();
       // Completa los encuentros guardados antes de introducir las intenciones.
       if (!['ataque1', 'ataque2', 'defensa1', 'defensa2'].includes(c.intencion)) {
         c.intencion = elegirIntencion();
@@ -91,6 +98,11 @@ export class BatallaPage {
   private guardar() {
     if (!this.estado || !this.encuentro) return;
     this.encuentro.combate = this.combate;
+    // El saldo y el premio del encuentro se guardan juntos, una sola vez.
+    if (this.combate?.vidaRival === 0 && this.enemigo && this.encuentro.recompensa == null) {
+      this.encuentro.recompensa = this.enemigo.monedas;
+      this.partida.monedas += this.encuentro.recompensa;
+    }
     this.partidas.guardar(this.partida.acto, this.estado);
   }
 
