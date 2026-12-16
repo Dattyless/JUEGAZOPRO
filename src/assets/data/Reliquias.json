@@ -1,0 +1,1148 @@
+{
+    "relics": [
+        {
+            "id": "tenedor_doblado",
+            "name": "Tenedor doblado",
+            "rarity": "common",
+            "description": "Al comenzar el combate, obtienes 2 de bloqueo.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "gain_block",
+                "value": 2
+            }
+        },
+        {
+            "id": "wifi_vecino",
+            "name": "WiFi del vecino",
+            "rarity": "common",
+            "description": "La primera carta que robas en cada combate tiene una probabilidad del 20% de ser una carta adicional.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "bonus_draw_chance",
+                "value": 20
+            }
+        },
+        {
+            "id": "chancla",
+            "name": "La chancla",
+            "rarity": "common",
+            "description": "El primer ataque de cada combate inflige 2 de daño adicional.",
+            "effect": {
+                "trigger": "first_attack",
+                "type": "bonus_damage",
+                "value": 2
+            }
+        },
+        {
+            "id": "piedra_bolsillo",
+            "name": "Piedra del bolsillo",
+            "rarity": "common",
+            "description": "Obtienes 1 de bloqueo adicional al terminar tu turno.",
+            "effect": {
+                "trigger": "turn_end",
+                "type": "gain_block",
+                "value": 1
+            }
+        },
+        {
+            "id": "paloma",
+            "name": "Paloma sospechosa",
+            "rarity": "common",
+            "description": "La primera vez que recibes daño en cada combate, robas 1 carta.",
+            "effect": {
+                "trigger": "first_damage_taken",
+                "type": "draw",
+                "value": 1
+            }
+        },
+        {
+            "id": "ticket_supermercado",
+            "name": "Ticket de supermercado",
+            "rarity": "common",
+            "description": "Al terminar un combate, recuperas 1 punto de vida.",
+            "effect": {
+                "trigger": "combat_end",
+                "type": "heal",
+                "value": 1
+            }
+        },
+        {
+            "id": "mando_sin_pilas",
+            "name": "Mando sin pilas",
+            "rarity": "common",
+            "description": "Tu primer turno comienza con 1 de bloqueo adicional.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "gain_block",
+                "value": 1
+            }
+        },
+        {
+            "id": "calcetin_suelto",
+            "name": "Calcetín sin pareja",
+            "rarity": "common",
+            "description": "Cada vez que juegas tu tercera carta en un turno, obtienes 2 de bloqueo.",
+            "effect": {
+                "trigger": "third_card_played",
+                "type": "gain_block",
+                "value": 2
+            }
+        },
+        {
+            "id": "cuchara",
+            "name": "Cuchara de postre",
+            "rarity": "common",
+            "description": "Tus ataques infligen 1 de daño adicional contra enemigos debilitados.",
+            "effect": {
+                "trigger": "attack_vs_weak",
+                "type": "bonus_damage",
+                "value": 1
+            }
+        },
+        {
+            "id": "lunes",
+            "name": "Un lunes cualquiera",
+            "rarity": "common",
+            "description": "Empiezas cada combate con 1 de bloqueo.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "gain_block",
+                "value": 1
+            }
+        },
+        {
+            "id": "patito_goma",
+            "name": "Patito de goma",
+            "rarity": "common",
+            "description": "La primera vez que recibes un estado negativo en cada combate, robas 1 carta.",
+            "effect": {
+                "trigger": "first_debuff_received",
+                "type": "draw",
+                "value": 1
+            }
+        },
+        {
+            "id": "cafe_frio",
+            "name": "Café de hace tres días",
+            "rarity": "common",
+            "description": "Tu primer ataque de cada turno inflige 1 de daño adicional.",
+            "effect": {
+                "trigger": "first_attack_turn",
+                "type": "bonus_damage",
+                "value": 1
+            }
+        },
+        {
+            "id": "palo_madera",
+            "name": "Palo encontrado en el suelo",
+            "rarity": "common",
+            "description": "Al comenzar el combate, obtienes 1 de fuerza durante un turno.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "gain_strength",
+                "value": 1,
+                "duration": 1
+            }
+        },
+        {
+            "id": "gafas_sol",
+            "name": "Gafas de sol de gasolinera",
+            "rarity": "common",
+            "description": "La primera vez que aplicas un estado negativo, obtienes 2 de bloqueo.",
+            "effect": {
+                "trigger": "first_debuff_applied",
+                "type": "gain_block",
+                "value": 2
+            }
+        },
+        {
+            "id": "pinguino",
+            "name": "Un pingüino",
+            "rarity": "common",
+            "description": "Recuperas 1 de vida al derrotar a un enemigo.",
+            "effect": {
+                "trigger": "enemy_defeated",
+                "type": "heal",
+                "value": 1
+            }
+        },
+        {
+            "id": "cable_usb",
+            "name": "Cable USB al revés",
+            "rarity": "common",
+            "description": "La primera carta que juegas en cada combate cuesta 1 de energía menos.",
+            "effect": {
+                "trigger": "first_card_played",
+                "type": "reduce_card_cost",
+                "value": 1
+            }
+        },
+        {
+            "id": "patata",
+            "name": "Patata hervida",
+            "rarity": "common",
+            "description": "Obtienes 2 de bloqueo cada vez que juegas una carta de habilidad.",
+            "effect": {
+                "trigger": "skill_played",
+                "type": "gain_block",
+                "value": 2
+            }
+        },
+        {
+            "id": "huevo",
+            "name": "Huevo misterioso",
+            "rarity": "common",
+            "description": "Tienes un 10% de probabilidad de robar una carta adicional al comenzar tu turno.",
+            "effect": {
+                "trigger": "turn_start",
+                "type": "bonus_draw_chance",
+                "value": 10
+            }
+        },
+        {
+            "id": "moneda_suelo",
+            "name": "Moneda de cinco céntimos",
+            "rarity": "common",
+            "description": "Al derrotar a un enemigo, obtienes 1 de bloqueo.",
+            "effect": {
+                "trigger": "enemy_defeated",
+                "type": "gain_block",
+                "value": 1
+            }
+        },
+        {
+            "id": "cubo",
+            "name": "Cubo de playa",
+            "rarity": "common",
+            "description": "La primera vez que recibes daño en cada turno, reduces ese daño en 1.",
+            "effect": {
+                "trigger": "first_damage_taken_turn",
+                "type": "reduce_damage",
+                "value": 1
+            }
+        },
+        {
+            "id": "gato_naranja",
+            "name": "Gato naranja",
+            "rarity": "common",
+            "description": "Al comienzo de cada combate, tienes un 20% de probabilidad de obtener 3 de bloqueo.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "gain_block_chance",
+                "value": 20,
+                "amount": 3
+            }
+        },
+        {
+            "id": "boligrafo",
+            "name": "Bolígrafo mordido",
+            "rarity": "common",
+            "description": "Cada vez que juegas una carta de coste 0, obtienes 1 de bloqueo.",
+            "effect": {
+                "trigger": "zero_cost_card_played",
+                "type": "gain_block",
+                "value": 1
+            }
+        },
+        {
+            "id": "pizza_frio",
+            "name": "Porción de pizza fría",
+            "rarity": "common",
+            "description": "Recuperas 2 de vida después de cada 5 combates.",
+            "effect": {
+                "trigger": "every_five_combats",
+                "type": "heal",
+                "value": 2
+            }
+        },
+        {
+            "id": "cactus",
+            "name": "Cactus de escritorio",
+            "rarity": "common",
+            "description": "Los enemigos que te atacan reciben 1 de daño.",
+            "effect": {
+                "trigger": "damage_taken",
+                "type": "thorns",
+                "value": 1
+            }
+        },
+        {
+            "id": "llave_inglesa",
+            "name": "Llave inglesa oxidada",
+            "rarity": "common",
+            "description": "El primer ataque que recibe un enemigo en cada combate le aplica 1 de vulnerabilidad.",
+            "effect": {
+                "trigger": "first_attack_enemy",
+                "type": "apply_vulnerable",
+                "value": 1
+            }
+        },
+        {
+            "id": "globo",
+            "name": "Globo de cumpleaños",
+            "rarity": "common",
+            "description": "Al comenzar tu turno, obtienes 1 de bloqueo si no tienes bloqueo.",
+            "effect": {
+                "trigger": "turn_start",
+                "type": "gain_block_if_zero",
+                "value": 1
+            }
+        },
+        {
+            "id": "cepillo_dientes",
+            "name": "Cepillo de dientes",
+            "rarity": "common",
+            "description": "Cada vez que juegas tu primera carta de habilidad, robas una carta adicional.",
+            "effect": {
+                "trigger": "first_skill_turn",
+                "type": "draw",
+                "value": 1
+            }
+        },
+        {
+            "id": "homer_donut",
+            "name": "Dónut mordido",
+            "rarity": "common",
+            "description": "Al terminar un combate, tienes un 25% de probabilidad de recuperar 4 de vida.",
+            "effect": {
+                "trigger": "combat_end",
+                "type": "heal_chance",
+                "value": 25,
+                "amount": 4
+            }
+        },
+        {
+            "id": "piedra_papel",
+            "name": "Piedra, papel o tijera",
+            "rarity": "common",
+            "description": "La primera vez que juegas un ataque en cada turno, obtienes 1 de bloqueo.",
+            "effect": {
+                "trigger": "first_attack_turn",
+                "type": "gain_block",
+                "value": 1
+            }
+        },
+        {
+            "id": "cinta_aislante",
+            "name": "Cinta aislante",
+            "rarity": "common",
+            "description": "La primera vez que recibes daño en cada combate, reduces el daño recibido en 2.",
+            "effect": {
+                "trigger": "first_damage_taken",
+                "type": "reduce_damage",
+                "value": 2
+            }
+        },
+        {
+            "id": "ornitorrinco",
+            "name": "Ornitorrinco",
+            "rarity": "common",
+            "description": "Al derrotar a un enemigo, tienes un 20% de probabilidad de robar 1 carta.",
+            "effect": {
+                "trigger": "enemy_defeated",
+                "type": "draw_chance",
+                "value": 20,
+                "amount": 1
+            }
+        },
+        {
+            "id": "papel_aluminio",
+            "name": "Papel de aluminio",
+            "rarity": "common",
+            "description": "Obtienes 1 de bloqueo adicional cuando juegas una carta de ataque.",
+            "effect": {
+                "trigger": "attack_played",
+                "type": "gain_block",
+                "value": 1
+            }
+        },
+        {
+            "id": "despertador",
+            "name": "Despertador a las seis",
+            "rarity": "common",
+            "description": "En tu primer turno, robas 1 carta adicional.",
+            "effect": {
+                "trigger": "first_turn",
+                "type": "draw",
+                "value": 1
+            }
+        },
+        {
+            "id": "silla_ruedas",
+            "name": "Silla de oficina",
+            "rarity": "common",
+            "description": "Si terminas tu turno sin jugar ataques, obtienes 3 de bloqueo.",
+            "effect": {
+                "trigger": "turn_end_no_attacks",
+                "type": "gain_block",
+                "value": 3
+            }
+        },
+        {
+            "id": "pato",
+            "name": "Pato de plástico gigante",
+            "rarity": "common",
+            "description": "Tus ataques contra enemigos con toda su vida infligen 2 de daño adicional.",
+            "effect": {
+                "trigger": "attack_vs_full_hp",
+                "type": "bonus_damage",
+                "value": 2
+            }
+        },
+        {
+            "id": "shrek_oreja",
+            "name": "Oreja de Shrek",
+            "rarity": "uncommon",
+            "description": "Al comenzar el combate, obtienes 1 de fuerza durante 2 turnos.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "gain_strength",
+                "value": 1,
+                "duration": 2
+            }
+        },
+        {
+            "id": "mario_seta",
+            "name": "Seta sospechosa",
+            "rarity": "uncommon",
+            "description": "La primera vez que bajas del 50% de vida en un combate, recuperas 4 de vida.",
+            "effect": {
+                "trigger": "below_half_hp",
+                "type": "heal",
+                "value": 4,
+                "limit": 1
+            }
+        },
+        {
+            "id": "calculadora",
+            "name": "Calculadora Casio",
+            "rarity": "uncommon",
+            "description": "Cada vez que juegas exactamente 3 cartas en un turno, robas 1 carta.",
+            "effect": {
+                "trigger": "exactly_three_cards",
+                "type": "draw",
+                "value": 1
+            }
+        },
+        {
+            "id": "walter_white",
+            "name": "Sombrero sospechoso",
+            "rarity": "uncommon",
+            "description": "Tus efectos de veneno aplican 1 punto adicional.",
+            "effect": {
+                "trigger": "apply_poison",
+                "type": "bonus_status",
+                "value": 1
+            }
+        },
+        {
+            "id": "meme_doge",
+            "name": "Mucho wow",
+            "rarity": "uncommon",
+            "description": "Cada vez que recibes un estado negativo, obtienes 3 de bloqueo.",
+            "effect": {
+                "trigger": "debuff_received",
+                "type": "gain_block",
+                "value": 3
+            }
+        },
+        {
+            "id": "telefono_roto",
+            "name": "iPhone con la pantalla rota",
+            "rarity": "uncommon",
+            "description": "Al comienzo de cada combate, tienes un 30% de probabilidad de obtener 1 de energía adicional durante el primer turno.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "bonus_energy_chance",
+                "value": 30,
+                "amount": 1
+            }
+        },
+        {
+            "id": "salsa_ketchup",
+            "name": "Kétchup Heinz",
+            "rarity": "uncommon",
+            "description": "Tus ataques infligen 1 de daño adicional por cada enemigo debilitado.",
+            "effect": {
+                "trigger": "attack_played",
+                "type": "bonus_damage_per_weak_enemy",
+                "value": 1
+            }
+        },
+        {
+            "id": "esqueleto_minecraft",
+            "name": "Flecha perdida",
+            "rarity": "uncommon",
+            "description": "Al terminar tu turno, aplicas 1 de debilidad al enemigo con más vida.",
+            "effect": {
+                "trigger": "turn_end",
+                "type": "apply_weak_to_highest_hp",
+                "value": 1
+            }
+        },
+        {
+            "id": "patinete",
+            "name": "Patinete eléctrico",
+            "rarity": "uncommon",
+            "description": "Si derrotas a un enemigo durante tu primer turno, obtienes 1 de energía en el siguiente turno.",
+            "effect": {
+                "trigger": "first_turn_kill",
+                "type": "gain_energy_next_turn",
+                "value": 1
+            }
+        },
+        {
+            "id": "bob_esponja",
+            "name": "Carnet del Crustáceo Crujiente",
+            "rarity": "uncommon",
+            "description": "Cada vez que juegas 2 cartas de habilidad en el mismo turno, obtienes 3 de bloqueo.",
+            "effect": {
+                "trigger": "two_skills_turn",
+                "type": "gain_block",
+                "value": 3
+            }
+        },
+        {
+            "id": "carta_uno",
+            "name": "+4 de UNO",
+            "rarity": "uncommon",
+            "description": "La primera vez que un enemigo te aplica un estado negativo, le devuelves 1 punto de ese mismo estado si es posible.",
+            "effect": {
+                "trigger": "first_debuff_received",
+                "type": "reflect_debuff",
+                "value": 1
+            }
+        },
+        {
+            "id": "mando_play",
+            "name": "PlayStation 2",
+            "rarity": "uncommon",
+            "description": "Cada 4 cartas que juegas, obtienes 2 de bloqueo.",
+            "effect": {
+                "trigger": "every_four_cards",
+                "type": "gain_block",
+                "value": 2
+            }
+        },
+        {
+            "id": "caballo",
+            "name": "Caballo de ajedrez",
+            "rarity": "uncommon",
+            "description": "El primer ataque de cada turno tiene un 25% de probabilidad de infligir el doble de daño adicional.",
+            "effect": {
+                "trigger": "first_attack_turn",
+                "type": "bonus_damage_chance",
+                "value": 25,
+                "amount": 3
+            }
+        },
+        {
+            "id": "bateria_portatil",
+            "name": "Powerbank al 1%",
+            "rarity": "uncommon",
+            "description": "Cuando terminas un turno sin gastar toda tu energía, obtienes 2 de bloqueo.",
+            "effect": {
+                "trigger": "unused_energy",
+                "type": "gain_block",
+                "value": 2
+            }
+        },
+        {
+            "id": "cromo",
+            "name": "Cromo de fútbol repetido",
+            "rarity": "uncommon",
+            "description": "La primera carta que descartas en cada turno te permite robar otra carta.",
+            "effect": {
+                "trigger": "first_discard_turn",
+                "type": "draw",
+                "value": 1
+            }
+        },
+        {
+            "id": "sheriff",
+            "name": "Estrella de sheriff de juguete",
+            "rarity": "uncommon",
+            "description": "Los enemigos con menos del 25% de vida reciben 3 de daño adicional de tus ataques.",
+            "effect": {
+                "trigger": "attack_vs_low_hp",
+                "type": "bonus_damage",
+                "value": 3
+            }
+        },
+        {
+            "id": "miel",
+            "name": "Tarro de miel",
+            "rarity": "uncommon",
+            "description": "Al terminar cada combate, recuperas 2 de vida si has recibido daño durante el combate.",
+            "effect": {
+                "trigger": "combat_end_if_damaged",
+                "type": "heal",
+                "value": 2
+            }
+        },
+        {
+            "id": "tamagotchi",
+            "name": "Tamagotchi abandonado",
+            "rarity": "uncommon",
+            "description": "Si juegas una carta de coste 0 y otra de coste 2 o más en el mismo turno, obtienes 1 de fuerza durante ese turno.",
+            "effect": {
+                "trigger": "mixed_cost_cards",
+                "type": "gain_strength",
+                "value": 1,
+                "duration": 1
+            }
+        },
+        {
+            "id": "neumatico",
+            "name": "Neumático pinchado",
+            "rarity": "uncommon",
+            "description": "La primera vez que recibes daño de cada enemigo, obtienes 2 de bloqueo.",
+            "effect": {
+                "trigger": "first_damage_from_enemy",
+                "type": "gain_block",
+                "value": 2
+            }
+        },
+        {
+            "id": "gandalf",
+            "name": "No puedes pasar",
+            "rarity": "uncommon",
+            "description": "El primer enemigo que te ataca en cada combate recibe 2 de debilidad.",
+            "effect": {
+                "trigger": "first_enemy_attack",
+                "type": "apply_weak",
+                "value": 2
+            }
+        },
+        {
+            "id": "coca_cola",
+            "name": "Coca-Cola sin gas",
+            "rarity": "uncommon",
+            "description": "Al comenzar cada combate, recuperas 2 de vida.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "heal",
+                "value": 2
+            }
+        },
+        {
+            "id": "patines",
+            "name": "Patines del Decathlon",
+            "rarity": "uncommon",
+            "description": "Si juegas 4 o más cartas en un turno, obtienes 1 de fuerza durante el siguiente turno.",
+            "effect": {
+                "trigger": "four_cards_turn",
+                "type": "gain_strength_next_turn",
+                "value": 1
+            }
+        },
+        {
+            "id": "pistola_agua",
+            "name": "Pistola de agua",
+            "rarity": "uncommon",
+            "description": "La primera vez que aplicas vulnerabilidad en cada combate, robas 1 carta.",
+            "effect": {
+                "trigger": "first_vulnerable_applied",
+                "type": "draw",
+                "value": 1
+            }
+        },
+        {
+            "id": "cereal",
+            "name": "Cereales de dinosaurios",
+            "rarity": "uncommon",
+            "description": "Cada vez que juegas una carta de ataque, tienes un 15% de probabilidad de obtener 1 de fuerza durante ese turno.",
+            "effect": {
+                "trigger": "attack_played",
+                "type": "gain_strength_chance",
+                "value": 15,
+                "amount": 1
+            }
+        },
+        {
+            "id": "semáforo",
+            "name": "Semáforo en ámbar",
+            "rarity": "uncommon",
+            "description": "Si no juegas ninguna carta durante un turno, recuperas 3 de vida.",
+            "effect": {
+                "trigger": "turn_end_no_cards",
+                "type": "heal",
+                "value": 3
+            }
+        },
+        {
+            "id": "anillo_troll",
+            "name": "Anillo de compromiso falso",
+            "rarity": "rare",
+            "description": "Al comenzar cada combate, obtienes 2 de fuerza durante 2 turnos, pero también 1 de debilidad durante 1 turno.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "gain_strength_and_weak",
+                "strength": 2,
+                "duration": 2,
+                "weak": 1
+            }
+        },
+        {
+            "id": "pokeball",
+            "name": "Poké Ball defectuosa",
+            "rarity": "rare",
+            "description": "La primera vez que aplicas un estado negativo a un enemigo en cada combate, aplicas 2 puntos adicionales de ese estado.",
+            "effect": {
+                "trigger": "first_debuff_applied",
+                "type": "bonus_status",
+                "value": 2
+            }
+        },
+        {
+            "id": "patito_feo",
+            "name": "El patito feo",
+            "rarity": "rare",
+            "description": "Cuando tu vida baja del 25%, obtienes 8 de bloqueo. Una vez por combate.",
+            "effect": {
+                "trigger": "below_quarter_hp",
+                "type": "gain_block",
+                "value": 8,
+                "limit": 1
+            }
+        },
+        {
+            "id": "microondas",
+            "name": "Microondas con comida dentro",
+            "rarity": "rare",
+            "description": "Cada 5 cartas jugadas, infliges 5 de daño a un enemigo aleatorio.",
+            "effect": {
+                "trigger": "every_five_cards",
+                "type": "random_enemy_damage",
+                "value": 5
+            }
+        },
+        {
+            "id": "pasta_dientes",
+            "name": "Pasta de dientes de fresa",
+            "rarity": "rare",
+            "description": "Cada vez que recuperas vida, obtienes 1 de bloqueo por cada 2 puntos de vida recuperados.",
+            "effect": {
+                "trigger": "heal",
+                "type": "gain_block_per_heal",
+                "value": 0.5
+            }
+        },
+        {
+            "id": "mario_tuberia",
+            "name": "Tubería verde",
+            "rarity": "rare",
+            "description": "Al comenzar cada combate, el enemigo con más vida recibe 5 de daño.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "damage_highest_hp_enemy",
+                "value": 5
+            }
+        },
+        {
+            "id": "moto_rota",
+            "name": "Moto sin gasolina",
+            "rarity": "rare",
+            "description": "Cuando juegas tu última carta de la mano, obtienes 1 de energía.",
+            "effect": {
+                "trigger": "last_card_in_hand",
+                "type": "gain_energy",
+                "value": 1
+            }
+        },
+        {
+            "id": "capa_invisible",
+            "name": "Capa de invisibilidad de mercadillo",
+            "rarity": "rare",
+            "description": "El primer ataque de cada enemigo en un combate inflige un 20% menos de daño.",
+            "effect": {
+                "trigger": "first_attack_from_enemy",
+                "type": "reduce_damage_percent",
+                "value": 20
+            }
+        },
+        {
+            "id": "patata_bomba",
+            "name": "Patata explosiva",
+            "rarity": "rare",
+            "description": "Cuando derrotas a un enemigo, infliges 3 de daño a todos los demás.",
+            "effect": {
+                "trigger": "enemy_defeated",
+                "type": "damage_all_enemies",
+                "value": 3
+            }
+        },
+        {
+            "id": "disquete",
+            "name": "Disquete de 1998",
+            "rarity": "rare",
+            "description": "La primera carta de cada turno vuelve a tu mano después de jugarla, pero no puede volver a jugarse ese turno.",
+            "effect": {
+                "trigger": "first_card_played",
+                "type": "return_card_to_hand",
+                "value": 1,
+                "limit": 1
+            }
+        },
+        {
+            "id": "bumeran",
+            "name": "Bumerán de plástico",
+            "rarity": "rare",
+            "description": "El primer ataque que juegas cada turno inflige 3 de daño adicional y te devuelve 1 de bloqueo.",
+            "effect": {
+                "trigger": "first_attack_turn",
+                "type": "bonus_damage_and_block",
+                "damage": 3,
+                "block": 1
+            }
+        },
+        {
+            "id": "hucha",
+            "name": "Hucha de cerdito",
+            "rarity": "rare",
+            "description": "Cada vez que terminas un turno con toda tu energía sin gastar, recuperas 2 de vida.",
+            "effect": {
+                "trigger": "unused_all_energy",
+                "type": "heal",
+                "value": 2
+            }
+        },
+        {
+            "id": "caja_pandora",
+            "name": "Caja de cartón de Pandora",
+            "rarity": "rare",
+            "description": "Al comenzar cada combate, obtienes un efecto aleatorio entre 4 de bloqueo, 2 de fuerza o robar 2 cartas.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "random_effect",
+                "options": [
+                    "gain_block:4",
+                    "gain_strength:2",
+                    "draw:2"
+                ]
+            }
+        },
+        {
+            "id": "patinete_roto",
+            "name": "Patinete sin frenos",
+            "rarity": "rare",
+            "description": "Tus ataques infligen un 10% más de daño, pero recibes 1 de daño al final de cada turno.",
+            "effect": {
+                "trigger": "passive",
+                "type": "damage_modifier_with_drawback",
+                "bonus_percent": 10,
+                "self_damage": 1
+            }
+        },
+        {
+            "id": "corona_carton",
+            "name": "Corona de cartón",
+            "rarity": "rare",
+            "description": "Mientras tengas más del 75% de vida, obtienes 1 de fuerza.",
+            "effect": {
+                "trigger": "passive",
+                "type": "strength_above_hp_percent",
+                "threshold": 75,
+                "value": 1
+            }
+        },
+        {
+            "id": "dvd",
+            "name": "DVD rayado",
+            "rarity": "rare",
+            "description": "La primera vez que juegas una carta en cada turno, tienes un 25% de probabilidad de jugarla dos veces.",
+            "effect": {
+                "trigger": "first_card_turn",
+                "type": "repeat_card_chance",
+                "value": 25
+            }
+        },
+        {
+            "id": "abuela",
+            "name": "La llamada de la abuela",
+            "rarity": "rare",
+            "description": "Si terminas un combate con menos del 50% de vida, recuperas 5 puntos de vida.",
+            "effect": {
+                "trigger": "combat_end_below_half_hp",
+                "type": "heal",
+                "value": 5
+            }
+        },
+        {
+            "id": "espejo",
+            "name": "Espejo del baño",
+            "rarity": "rare",
+            "description": "La primera vez que un enemigo obtiene fuerza en cada combate, obtienes 1 de fuerza.",
+            "effect": {
+                "trigger": "enemy_gains_strength",
+                "type": "gain_strength",
+                "value": 1,
+                "limit": 1
+            }
+        },
+        {
+            "id": "tostadora",
+            "name": "Tostadora inteligente",
+            "rarity": "rare",
+            "description": "Cada vez que robas tu última carta del mazo, obtienes 4 de bloqueo.",
+            "effect": {
+                "trigger": "deck_empty_draw",
+                "type": "gain_block",
+                "value": 4
+            }
+        },
+        {
+            "id": "conejo",
+            "name": "Conejo con malas intenciones",
+            "rarity": "rare",
+            "description": "Al comenzar cada combate, el enemigo con menos vida recibe 3 de vulnerabilidad.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "apply_vulnerable_lowest_hp",
+                "value": 3
+            }
+        },
+        {
+            "id": "gandalf_bar",
+            "name": "Un mago nunca llega tarde",
+            "rarity": "epic",
+            "description": "Tu primer turno tiene 1 de energía adicional y robas 1 carta más.",
+            "effect": {
+                "trigger": "first_turn",
+                "type": "bonus_energy_and_draw",
+                "energy": 1,
+                "draw": 1
+            }
+        },
+        {
+            "id": "meme_nuclear",
+            "name": "Botón rojo",
+            "rarity": "epic",
+            "description": "Cuando un enemigo baja del 20% de vida, recibe 8 de daño. Una vez por combate.",
+            "effect": {
+                "trigger": "enemy_below_20_hp",
+                "type": "damage",
+                "value": 8,
+                "limit": 1
+            }
+        },
+        {
+            "id": "carta_examen",
+            "name": "Examen sorpresa",
+            "rarity": "epic",
+            "description": "Cada 3 turnos, robas 2 cartas adicionales, pero pierdes 2 de bloqueo al terminar ese turno.",
+            "effect": {
+                "trigger": "every_three_turns",
+                "type": "draw_with_drawback",
+                "draw": 2,
+                "block_loss": 2
+            }
+        },
+        {
+            "id": "patata_inmortal",
+            "name": "Patata inmortal",
+            "rarity": "epic",
+            "description": "La primera vez que deberías morir, sobrevives con 1 de vida y obtienes 10 de bloqueo.",
+            "effect": {
+                "trigger": "lethal_damage",
+                "type": "prevent_death",
+                "hp": 1,
+                "block": 10,
+                "limit": 1
+            }
+        },
+        {
+            "id": "sillon",
+            "name": "Sillón reclinable",
+            "rarity": "epic",
+            "description": "Si no juegas ningún ataque durante un turno, recuperas 3 de vida y obtienes 5 de bloqueo.",
+            "effect": {
+                "trigger": "turn_end_no_attacks",
+                "type": "heal_and_block",
+                "heal": 3,
+                "block": 5
+            }
+        },
+        {
+            "id": "botas_gravedad",
+            "name": "Botas de gravedad invertida",
+            "rarity": "epic",
+            "description": "Cada vez que juegas una carta de coste 2 o más, robas 1 carta.",
+            "effect": {
+                "trigger": "high_cost_card_played",
+                "type": "draw",
+                "value": 1
+            }
+        },
+        {
+            "id": "telefono_telefono",
+            "name": "Teléfono de los años 90",
+            "rarity": "epic",
+            "description": "Cada vez que recibes daño, tienes un 30% de probabilidad de devolver el doble de ese daño al atacante.",
+            "effect": {
+                "trigger": "damage_taken",
+                "type": "reflect_damage_chance",
+                "value": 30,
+                "multiplier": 2
+            }
+        },
+        {
+            "id": "gallina",
+            "name": "Gallina de los huevos de oro",
+            "rarity": "epic",
+            "description": "Al terminar cada combate, tienes un 50% de probabilidad de recuperar 6 de vida.",
+            "effect": {
+                "trigger": "combat_end",
+                "type": "heal_chance",
+                "value": 50,
+                "amount": 6
+            }
+        },
+        {
+            "id": "mando_nintendo",
+            "name": "Mando de Wii",
+            "rarity": "epic",
+            "description": "Cada vez que juegas 5 cartas en un turno, obtienes 1 de energía adicional en el siguiente.",
+            "effect": {
+                "trigger": "five_cards_turn",
+                "type": "gain_energy_next_turn",
+                "value": 1
+            }
+        },
+        {
+            "id": "esqueleto_bailando",
+            "name": "El esqueleto bailongo",
+            "rarity": "epic",
+            "description": "Cuando un enemigo muere, todos los demás enemigos pierden 2 de fuerza durante un turno.",
+            "effect": {
+                "trigger": "enemy_defeated",
+                "type": "reduce_all_enemy_strength",
+                "value": 2,
+                "duration": 1
+            }
+        },
+        {
+            "id": "piscina",
+            "name": "Piscina de plástico",
+            "rarity": "epic",
+            "description": "Cuando tienes 0 de bloqueo al comenzar tu turno, obtienes 6 de bloqueo.",
+            "effect": {
+                "trigger": "turn_start_if_no_block",
+                "type": "gain_block",
+                "value": 6
+            }
+        },
+        {
+            "id": "reloj_parado",
+            "name": "Reloj parado",
+            "rarity": "epic",
+            "description": "Una vez por combate, si empiezas un turno sin energía, recuperas toda tu energía.",
+            "effect": {
+                "trigger": "turn_start_zero_energy",
+                "type": "restore_energy",
+                "value": "all",
+                "limit": 1
+            }
+        },
+        {
+            "id": "trifuerza",
+            "name": "Triángulo sospechoso",
+            "rarity": "legendary",
+            "description": "La primera carta que juegas en cada turno cuesta 1 de energía menos, sin bajar de 0.",
+            "effect": {
+                "trigger": "first_card_turn",
+                "type": "reduce_card_cost",
+                "value": 1
+            }
+        },
+        {
+            "id": "patito_dorado",
+            "name": "El pato que lo sabe todo",
+            "rarity": "legendary",
+            "description": "Al comenzar cada combate, obtienes 3 de fuerza y 3 de bloqueo.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "gain_strength_and_block",
+                "strength": 3,
+                "block": 3
+            }
+        },
+        {
+            "id": "boton_reinicio",
+            "name": "Botón de reinicio",
+            "rarity": "legendary",
+            "description": "Una vez por combate, al terminar tu turno sin cartas en la mano, robas 3 cartas.",
+            "effect": {
+                "trigger": "turn_end_empty_hand",
+                "type": "draw",
+                "value": 3,
+                "limit": 1
+            }
+        },
+        {
+            "id": "caja_carton",
+            "name": "Caja de cartón legendaria",
+            "rarity": "legendary",
+            "description": "Cada vez que derrotas a un enemigo, recuperas 2 de vida y obtienes 2 de bloqueo.",
+            "effect": {
+                "trigger": "enemy_defeated",
+                "type": "heal_and_block",
+                "heal": 2,
+                "block": 2
+            }
+        },
+        {
+            "id": "ultimo_papel",
+            "name": "El último papel higiénico",
+            "rarity": "legendary",
+            "description": "Cuando bajas del 10% de vida, recuperas el 20% de tu vida máxima. Una vez por combate.",
+            "effect": {
+                "trigger": "below_10_hp",
+                "type": "heal_max_hp_percent",
+                "value": 20,
+                "limit": 1
+            }
+        },
+        {
+            "id": "reloj_cucu",
+            "name": "Reloj de cuco interdimensional",
+            "rarity": "legendary",
+            "description": "Cada 4 turnos, obtienes 1 de energía adicional, robas 2 cartas y obtienes 5 de bloqueo.",
+            "effect": {
+                "trigger": "every_four_turns",
+                "type": "energy_draw_block",
+                "energy": 1,
+                "draw": 2,
+                "block": 5
+            }
+        },
+        {
+            "id": "huevo_cosmico",
+            "name": "Huevo cósmico",
+            "rarity": "legendary",
+            "description": "Al comienzo de cada combate, obtienes un efecto aleatorio: 3 de fuerza, 8 de bloqueo o robar 3 cartas.",
+            "effect": {
+                "trigger": "combat_start",
+                "type": "random_effect",
+                "options": [
+                    "gain_strength:3",
+                    "gain_block:8",
+                    "draw:3"
+                ]
+            }
+        },
+        {
+            "id": "mando_universal",
+            "name": "Mando universal del universo",
+            "rarity": "legendary",
+            "description": "La primera vez que juegas una carta de cada tipo en un combate, obtienes 2 de fuerza, 4 de bloqueo y robas 1 carta.",
+            "effect": {
+                "trigger": "first_card_of_each_type",
+                "type": "gain_strength_block_draw",
+                "strength": 2,
+                "block": 4,
+                "draw": 1
+            }
+        }
+    ]
+}
