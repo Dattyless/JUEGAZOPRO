@@ -1,0 +1,113 @@
+:host {
+  justify-self: end;
+  font-family: Georgia, serif;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid #d5b16a;
+  color: #ffe4af;
+  background: #101222f5;
+  font: 600 1rem system-ui;
+  cursor: pointer;
+}
+
+button:hover { background: #443222; }
+b {
+  font-size: .85rem;
+  background: #ffe4af;
+  color: #181827;
+  border-radius: 5px;
+  padding: 2px 5px;
+}
+
+dialog {
+  width: min(940px, 95vw);
+  max-width: 95vw;
+  max-height: 93dvh;
+  padding: 0;
+  background: radial-gradient(ellipse at top, #252946, #0d101d);
+  border: 1px solid #d5b16a;
+  border-radius: 16px;
+  color: #fff3da;
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop { background: #030412cb; }
+header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: #14172a;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #d5b16a55;
+}
+
+h2 { margin: 0; font: bold 1.5rem Georgia, serif; }
+small { margin-left: 8px; color: #dfc394; font: .9rem system-ui; }
+header button { width: 42px; font-size: 1.5rem; }
+
+ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 16px;
+  margin: 0;
+  gap: 16px;
+}
+
+li {
+  --tinta: #ffae79;
+  border: 1px solid var(--tinta);
+  border-radius: 10px;
+  position: relative;
+  text-align: center;
+  background: #382027;
+  display: flex;
+  flex-direction: column;
+}
+
+.defensa {
+  --tinta: #93dcff;
+  background: #192b42;
+}
+
+img { border-radius: 9px 9px 0 0; width: 100%; aspect-ratio: 1; object-fit: cover; }
+strong { margin: 8px 3px 4px; font-size: clamp(.85rem, 1.65vw, 1rem); }
+span {
+  margin: auto 0 9px;
+  color: var(--tinta);
+  font: bold .8rem system-ui;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 690px) {
+  ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mazo { padding: 4px 6px; gap: 4px; font-size: .88rem; }
+}
+
+.vacia { grid-column: 1 / -1; padding: 20px; border: 0; background: none; }
+:host(.pila) .mazo {
+  padding: 4px 8px;
+  min-height: 36px;
+  font-size: clamp(11px, 1.2vw, 15px);
+  border-color: #ffffff55;
+  color: var(--color-pila);
+  gap: 5px;
+  b { color: white; background: #ffffff1a; }
+  svg { width: 1.2em; }
+}
+@media (max-width: 700px), (max-height: 480px) {
+  :host(.pila) .mazo { padding: 3px 6px; min-height: 31px; }
+  :host(.pila) svg { display: none; }
+}

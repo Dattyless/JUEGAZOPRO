@@ -6,19 +6,28 @@ ion-content {--background:#18151d}
   padding:max(1rem,env(safe-area-inset-top)) 4vw max(1rem,env(safe-area-inset-bottom));
   color:#fff9ed; background:#14141e; font-family:system-ui,sans-serif;
 }
+.escena[data-direccion='-1'] {--dir:-1}
 [data-tema=sombras] {--acento:#dec2ff; --medio:#443376}
 [data-tema=ajedrez] {--acento:#fee1a1; --medio:#524737}
 [data-tema=cosplay] {--acento:#ffd1eb; --medio:#874a69}
 [data-tema=dormitorio] {--acento:#cae2ff; --medio:#424b75}
 .decorado,.paisaje,.efectos,.decorado::after {position:absolute; inset:0; width:100%; height:100%}
 .decorado {z-index:-1; overflow:hidden; background:linear-gradient(145deg,var(--medio),#13131b); transition:background .6s}
+// Los 5 fondos están siempre cargados y solo se ve el activo: así no hay que decodificar una imagen enorme
+// en cada cambio. Van quietos y sin capa propia, para que la máscara y el filtro se pinten una sola vez
+// y no en cada fotograma del canvas.
 .paisaje {
   object-fit:cover;
-  opacity:.22;
+  opacity:0; visibility:hidden;
   filter:saturate(.55);
   mask-image:linear-gradient(110deg,transparent 12%,#0007 42%,black 76%);
-  will-change:transform; // capa propia: el fondo se mueve sin repintar la máscara ni el filtro
+  transition:opacity .5s ease, visibility 0s .5s;
 }
+[data-tema=oro] .paisaje-oro,
+[data-tema=sombras] .paisaje-sombras,
+[data-tema=ajedrez] .paisaje-ajedrez,
+[data-tema=cosplay] .paisaje-cosplay,
+[data-tema=dormitorio] .paisaje-dormitorio {opacity:.22; visibility:visible; transition:opacity .5s ease}
 .decorado::after {content:''; background:linear-gradient(0deg,#101018be,transparent 28%,transparent 86%,#15131a66)}
 .efectos {pointer-events:none}
 // Haz de luz del color del personaje que cruza la escena al cambiar de elección.
@@ -31,14 +40,16 @@ h1,h2,h3,p,dl,dd {margin:0}
 h1,dt,small {text-transform:uppercase; letter-spacing:.14em; font-size:.68rem}
 h1 {color:white; font-size:.82rem}
 .presentacion {position:relative; display:grid; align-items:center; padding:1.6rem 0; touch-action:pan-y}
-.retrato {position:absolute; inset:0 0 0 38%; user-select:none; will-change:translate}
+// El retrato flota en su propia capa. Las sombras van en la imagen (que no tiene capa propia),
+// así se pintan una vez dentro de esa capa y al flotar solo se mueve, sin volver a difuminar nada.
+.retrato {position:absolute; inset:0 0 0 38%; user-select:none; will-change:transform}
+.retrato img {width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 .6rem 1rem #161322a8)}
+[data-tema=ajedrez] .retrato img {filter:drop-shadow(0 .6rem 1rem #161322a8) drop-shadow(0 0 6px #ffc772a6)}
+[data-tema=sombras] .retrato img {filter:drop-shadow(0 .6rem 1rem #161322a8) drop-shadow(0 0 10px #8d6cff55)}
+[data-tema=dormitorio] .retrato img {filter:drop-shadow(0 .6rem 1rem #161322a8) drop-shadow(0 0 12px #9fd2ff33)}
+// El token gira en cada fotograma: le doy capa propia y sin filtro, así girar solo lo escala la tarjeta gráfica.
 [data-tema=oro] .retrato {overflow:clip}
-[data-tema=oro] .retrato img {scale:var(--cara-token,1) 1}
-[data-tema=ajedrez] .retrato {filter:drop-shadow(0 0 6px #ffc772a6)}
-[data-tema=sombras] .retrato {filter:drop-shadow(0 0 10px #8d6cff55)}
-[data-tema=dormitorio] .retrato {filter:drop-shadow(0 0 12px #9fd2ff33)}
-[data-tema=dormitorio] .retrato img {translate:var(--temblor,0) 0}
-.retrato img {width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 .6rem 1rem #161322a8); will-change:transform}
+[data-tema=oro] .retrato img {scale:var(--cara-token,1) 1; filter:none; will-change:transform}
 article {
   position:relative; width:min(39%,30rem); padding:clamp(1rem,2.4vw,2.2rem);
   background:linear-gradient(115deg,#121018f0,#19171dce); border-left:2px solid var(--acento);
@@ -54,7 +65,7 @@ dd span {color:#ff8589}
 dd i {width:.7em; height:.7em; background:#da9d37; border:2px solid #ffdc80; border-radius:50%}
 // Barras que comparan la vida y las monedas con las del resto de personajes.
 .barra {display:block; height:4px; margin-top:.35rem; background:#ffffff1c; border-radius:9px; overflow:hidden}
-.barra span {display:block; width:calc(var(--valor,1) * 100%); height:100%; border-radius:inherit; transform-origin:left}
+.barra span {display:block; width:calc(var(--valor,1) / var(--maximo,1) * 100%); height:100%; border-radius:inherit; transform-origin:left}
 .barra.vida span {background:linear-gradient(90deg,#d94a59,#ff9a9e)}
 .barra.monedas span {background:linear-gradient(90deg,#c6862a,#ffe08a)}
 p {font-size:clamp(.9rem,1.1vw,1.05rem); line-height:1.5}
@@ -108,13 +119,14 @@ footer .continuar::after {
   article {width:50%; padding:.7rem 1rem}
   h2 {font-size:1.7rem} dl {margin:.4rem 0} p {font-size:.82rem}
 }
+// Todas las animaciones mueven solo transform y opacity, que la tarjeta gráfica hace sin repintar nada.
 @media (prefers-reduced-motion:no-preference) {
-  // El fondo aparece suave y luego se mueve muy despacio, como una cámara que respira.
-  .paisaje {animation:aparecer-fondo .6s ease-out both, deriva 22s ease-in-out infinite alternate}
   .barrido {animation:barrer .65s cubic-bezier(.4,0,.2,1) both}
   // El retrato entra desde el lado hacia el que se ha cambiado y después flota.
   .retrato {animation:flotar 4.5s ease-in-out infinite}
   .retrato img {animation:entrada-retrato .45s cubic-bezier(.16,1,.3,1) both}
+  // Temblor del rugido de Sullivan (la clase la pone el canvas cuando el medidor llega al pico).
+  .retrato.rugiendo img {animation:temblar .55s linear both}
   article > * {animation:subir .4s cubic-bezier(.16,1,.3,1) both}
   article > h2 {animation-name:titulo; animation-duration:.5s}
   article > dl {animation-delay:.05s}
@@ -127,15 +139,15 @@ footer .continuar::after {
   from {opacity:0; transform:translateX(calc(var(--dir,1) * 46px)) scale(.95)}
   55% {opacity:1}
 }
-@keyframes flotar {50% {translate:0 -7px}}
-@keyframes subir {from {opacity:0; transform:translateY(10px)}}
-@keyframes titulo {from {opacity:0; letter-spacing:.06em; transform:translateX(calc(var(--dir,1) * -14px))}}
-@keyframes llenar {from {transform:scaleX(0)}}
-@keyframes aparecer-fondo {from {opacity:0}}
-@keyframes deriva {
-  from {transform:scale(1.03)}
-  to {transform:scale(1.1) translate(-1.5%,-1%)}
+@keyframes flotar {50% {transform:translateY(-7px)}}
+@keyframes temblar {
+  0%, 100% {transform:translateX(0)}
+  10% {transform:translateX(-4px)} 25% {transform:translateX(4px)} 40% {transform:translateX(-3px)}
+  55% {transform:translateX(3px)} 70% {transform:translateX(-2px)} 85% {transform:translateX(1px)}
 }
+@keyframes subir {from {opacity:0; transform:translateY(10px)}}
+@keyframes titulo {from {opacity:0; transform:translateX(calc(var(--dir,1) * -14px))}}
+@keyframes llenar {from {transform:scaleX(0)}}
 @keyframes barrer {
   from {opacity:1; transform:translateX(calc(var(--dir,1) * -170%)) skewX(-10deg)}
   70% {opacity:1}

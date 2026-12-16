@@ -1,0 +1,20 @@
+{
+  "CartasBasicas": [
+    {
+      "nombre": "Cometa de fuego",
+      "tipo": "Ataque",
+      "ataque": 5,
+      "defensa": 0,
+      "energia": 1,
+      "imagen": "assets/Cartas/CometaDeFuego.png"
+    },
+    {
+      "nombre": "Escudo de llama azul",
+      "tipo": "Defensa",
+      "ataque": 0,
+      "defensa": 5,
+      "energia": 1,
+      "imagen": "assets/Cartas/EscudoDeLlamaAzul.png"
+    }
+  ]
+}
