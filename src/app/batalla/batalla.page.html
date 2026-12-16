@@ -1,0 +1,75 @@
+<ion-content [fullscreen]="true" [scrollY]="false">
+  <main>
+    @if (fondo) {
+      <img class="fondo" fetchpriority="high" decoding="async" [src]="fondo" alt="" />
+    }
+    <header>
+      <button type="button" (click)="volver()">
+        <span aria-hidden="true">‹</span> {{ personaje ? 'Mapa' : 'Elegir personaje' }}
+      </button>
+      <h1>Zona 1</h1>
+      @if (personaje && enemigo) {
+        <app-mazo [cartas]="partida.mazo" />
+      }
+    </header>
+
+    @if (personaje && enemigo && combate) {
+      <div class="duelo">
+        <section>
+          <div class="datos">
+            <app-vida [actual]="combate.vida" [maxima]="personaje.vidaMaxima" [bloqueo]="combate.bloqueo" />
+            <h2>{{ personaje.nombre }}</h2>
+          </div>
+          <div class="escena" [style]="marcoJugador">
+            <img class="figura" decoding="async" [src]="personaje.imagen" alt="" />
+          </div>
+        </section>
+        <strong aria-hidden="true">VS</strong>
+        <section class="rival">
+          <div class="datos">
+            <app-vida [actual]="combate.vidaRival" [maxima]="enemigo.health" [bloqueo]="combate.bloqueoRival" />
+            <div class="nombre">
+              <h2>{{ enemigo.nombre }}</h2>
+              @if (combate.vida && combate.vidaRival) {
+                @let ataque = combate.intencion.startsWith('ataque');
+                <div class="intencion" [class.defensa]="!ataque" aria-live="polite">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    @if (ataque) {
+                      <path d="M14 1 3 14h7l-1 9 12-14h-8Z"/>
+                    } @else {
+                      <path d="M12 1 22 5Q22 17 12 23 2 17 2 5ZM12 5V19Q18 14 18 7Z" fill-rule="evenodd"/>
+                    }
+                  </svg>
+                  {{ ataque ? 'Ataque' : 'Defensa' }}
+                  <b>{{ enemigo[combate.intencion] }}</b>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="escena" [style]="marcoRival">
+            <img class="figura" decoding="async" [src]="enemigo.imagen" alt="" />
+          </div>
+        </section>
+      </div>
+      @if (combate.vida && combate.vidaRival) {
+        <app-mano [combate]="combate" [mazo]="partida.mazo"
+                  (jugar)="jugar($event)" (terminar)="terminarTurno()">
+          <app-energia [actual]="combate.energia" [maxima]="personaje.energiaMaxima"
+                       [tema]="personaje.temaEnergia" />
+        </app-mano>
+      } @else {
+        <div class="resultado" role="status">
+          <h2>{{ combate.vidaRival ? 'Derrota' : '¡Victoria!' }}</h2>
+          @if (combate.vidaRival) {
+            <button type="button" (click)="iniciarBatalla()">Reintentar</button>
+          }
+          <button type="button" (click)="volver()">Volver al mapa</button>
+        </div>
+      }
+    } @else if (personaje) {
+      <p>Selecciona un enemigo en el mapa.</p>
+    } @else {
+      <p>Elige tu personaje antes de entrar en batalla.</p>
+    }
+  </main>
+</ion-content>

@@ -24,6 +24,10 @@ export const routes: Routes = [
       import('./elsuper-mapa/elsuper-mapa.page').then((m) => m.ElsuperMapaPage),
   },
   {
+    path: 'batalla',
+    loadComponent: () => import('./batalla/batalla.page').then((m) => m.BatallaPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

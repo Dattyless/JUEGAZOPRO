@@ -1,43 +1,44 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { IonContent } from '@ionic/angular';
+import { ChangeDetectorRef, Component, ElementRef, inject, ViewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { IonContent, NavController } from '@ionic/angular';
 
-// esto lo uso para limitar los tipos de nodo que puede tener el mapa
-type TipoNodo = 'inicio' | 'enemigo' | 'descanso' | 'elite' | 'tienda' | 'reliquia' | 'random' | 'boss';
+import { PartidaService, crearEncuentro } from '../partida';
+import type { TipoNodo, NodoMapa, ConexionMapa, Decoracion, EstadoActo, Encuentro } from '../partida';
 
-// aqui defino como es un nodo del mapa para saber su posicion y su tipo cuando lo pinte
-interface NodoMapa {
-  id: string;
-  tipo: TipoNodo;
-  x: number;
-  y: number;
-  piso: number;
-  columna: number;
-  filaJugable?: number; // 1..N para filas jugables, undefined para inicio/boss
-}
-
-// esto me sirve para guardar las lineas que conectan un nodo con otro
-interface ConexionMapa {
-  from: string;
-  to: string;
-}
-
-interface EstadoActo {
-  pisos: NodoMapa[][];
-  nodos: NodoMapa[];
-  conexiones: ConexionMapa[];
-  nodoActualId: string | null;
-  visitados: string[];
-  disponibles: string[];
-}
+import { MazoComponent } from '../mazo/mazo.component';
 
 @Component({
   selector: 'app-elsuper-mapa',
   templateUrl: 'elsuper-mapa.page.html',
   styleUrls: ['elsuper-mapa.page.scss'],
-  imports: [IonContent, RouterLink],
+  imports: [MazoComponent, IonContent, RouterLink],
 })
 export class ElsuperMapaPage {
+  private readonly nav = inject(NavController);
+  private readonly vista = inject(ChangeDetectorRef);
+  private readonly router = inject(Router);
+
+  // contenedor con scroll del mapa, para llevar la vista hasta donde esta el jugador
+  @ViewChild('zonaMapa') private zonaMapa?: ElementRef<HTMLElement>;
+
+  // adornos del bosque y numeros de piso que pinto de fondo
+  decoracion: Decoracion[] = [];
+  filasEtiquetas: { numero: number; y: number }[] = [];
+  // nodos a los que todavia se puede llegar desde donde esta el jugador (el resto se apagan)
+  alcanzables = new Set<string>();
+  // nodo que tiene el raton o el foco encima, para enseñar su nombre
+  nodoHover: NodoMapa | null = null;
+
+  // lo que enseña la leyenda, con el mismo icono que el mapa
+  readonly leyenda: { tipo: TipoNodo; nombre: string }[] = [
+    { tipo: 'enemigo', nombre: 'Enemigo' },
+    { tipo: 'elite', nombre: 'Élite' },
+    { tipo: 'random', nombre: 'Evento' },
+    { tipo: 'tienda', nombre: 'Tienda' },
+    { tipo: 'descanso', nombre: 'Descanso' },
+    { tipo: 'reliquia', nombre: 'Cofre' },
+    { tipo: 'boss', nombre: 'Boss' },
+  ];
   // aqui guardo los nodos separados por pisos para organizar el mapa de abajo a arriba
   pisos: NodoMapa[][] = [];
   // aqui dejo todos los nodos juntos porque asi me resulta mas facil recorrerlos en el html
@@ -51,18 +52,43 @@ export class ElsuperMapaPage {
   disponibles = new Set<string>();
 
   acto: 1 | 2 = 1;
-  private estadosPorActo: Partial<Record<1 | 2, EstadoActo>> = {};
+  private readonly partidas = inject(PartidaService);
+  protected partida = this.partidas.cargar();
+  encuentro?: Encuentro;
 
   // esto controla el tamaño del dibujo (vertical para que no haya scroll horizontal)
-  readonly ancho = 430;
-  readonly alto = 700;
-  readonly margenX = 45;
-  readonly margenY = 55;
+  // las columnas y las filas van separadas casi lo mismo para que los nodos no se pisen
+  readonly ancho = 560;
+  readonly margenX = 80;
+  readonly margenY = 100;
+  readonly espacioFila = 74;
   readonly columnas = 7;
 
+  // el alto depende de cuantas filas tenga el acto
+  get alto(): number {
+    return this.margenY * 2 + (this.totalPisos - 1) * this.espacioFila;
+  }
+
   constructor() {
-    // genero el mapa nada mas entrar para que ya se vea uno aleatorio
-    this.generarMapa();
+    this.restaurarMapa();
+  }
+
+  ionViewWillEnter() {
+    // Ionic puede reutilizar la vista al elegir otro personaje.
+    const partida = this.partidas.cargar();
+    if (this.partida !== partida) {
+      this.partida = partida;
+      this.restaurarMapa();
+      this.vista.detectChanges();
+    }
+  }
+
+  private restaurarMapa() {
+    this.acto = this.partida.acto;
+    this.nodoHover = null;
+    const estado = this.partida.actos[this.acto];
+    if (estado) this.cargarEstadoActo(estado);
+    else this.generarMapa();
   }
 
   get filasJugables(): number {
@@ -79,42 +105,52 @@ export class ElsuperMapaPage {
     return this.acto === 1 ? 'Acto 1' : 'Acto 2';
   }
 
+  salir() {
+    this.partidas.borrarPartidas();
+    void this.nav.navigateRoot('/home', { replaceUrl: true });
+  }
+
   cambiarActo(acto: 1 | 2) {
     if (this.acto === acto) return;
-    // guardo el estado del acto actual para no perderlo al cambiar
-    this.guardarEstadoActo(this.acto);
     this.acto = acto;
 
-    const estado = this.estadosPorActo[acto];
+    const estado = this.partida.actos[acto];
     if (estado) {
       this.cargarEstadoActo(estado);
+      this.partidas.guardar(acto, estado);
     } else {
       this.generarMapa();
     }
+    this.nodoHover = null;
+    this.centrarEnActual(false);
   }
 
   guardarEstadoActo(acto: 1 | 2) {
-    this.estadosPorActo[acto] = {
+    this.partidas.guardar(acto, {
       pisos: this.pisos,
-      nodos: this.nodos,
       conexiones: this.conexiones,
       nodoActualId: this.nodoActualId,
       visitados: Array.from(this.visitados),
-      disponibles: Array.from(this.disponibles),
-    };
+      encuentro: this.encuentro,
+      decoracion: this.decoracion,
+    });
   }
 
   cargarEstadoActo(estado: EstadoActo) {
     this.pisos = estado.pisos;
-    this.nodos = estado.nodos;
+    this.nodos = estado.pisos.flat();
     this.conexiones = estado.conexiones;
     this.nodoActualId = estado.nodoActualId;
     this.visitados = new Set(estado.visitados);
-    this.disponibles = new Set(estado.disponibles);
+    this.encuentro = estado.encuentro;
+    this.decoracion = estado.decoracion;
+    this.calcularFilasEtiquetas();
+    this.actualizarDisponibles();
   }
 
   generarMapa() {
     // limpio todo antes de crear un mapa nuevo para no mezclar nodos viejos con los nuevos
+    this.encuentro = undefined;
     this.pisos = [];
     this.nodos = [];
     this.conexiones = [];
@@ -124,7 +160,7 @@ export class ElsuperMapaPage {
 
     const filasJugables = this.filasJugables;
     const totalPisos = this.totalPisos;
-    const espacioY = (this.alto - this.margenY * 2) / (totalPisos - 1);
+    const espacioY = this.espacioFila;
     const laneXs = this.getLaneXs(this.columnas);
 
     // 1) genero 6 caminos por la cuadricula (columnas 0-6)
@@ -142,8 +178,8 @@ export class ElsuperMapaPage {
     // 3) creo nodos: inicio, filas jugables usadas, boss
     for (let piso = 0; piso < totalPisos; piso++) {
       const fila: NodoMapa[] = [];
-      // vertical: neow arriba y boss abajo
-      const yBase = this.margenY + piso * espacioY;
+      // vertical: neow abajo (debajo de la fila 1) y boss arriba (encima de la ultima fila), se sube hacia arriba
+      const yBase = this.alto - this.margenY - piso * espacioY;
 
       if (piso === 0) {
         fila.push(this.crearNodo('p0-n0', 'inicio', this.ancho / 2, yBase, piso, Math.floor(this.columnas / 2), undefined));
@@ -200,6 +236,11 @@ export class ElsuperMapaPage {
     // 5) asigno tipos siguiendo las normas
     this.asignarTipos();
 
+    // 6) dejo calculadas las curvas de los caminos, los numeros de piso y los adornos del fondo
+    for (const conexion of this.conexiones) conexion.d = this.calcularCurva(conexion);
+    this.calcularFilasEtiquetas();
+    this.decoracion = this.generarDecoracion();
+
     // dejo marcado el inicio y calculo las primeras opciones para que el jugador pueda elegir camino
     const inicio = this.pisos[0]?.[0];
     if (inicio) {
@@ -248,51 +289,37 @@ export class ElsuperMapaPage {
   }
 
   intentarGenerarCaminos(filasJugables: number, columnas: number): number[][] | null {
-    // los 2 primeros caminos deben empezar en columnas distintas
-    const columnasBarajadas = Array.from({ length: columnas }, (_, i) => i).sort(() => Math.random() - 0.5);
-    const inicioA = columnasBarajadas[0];
-    const inicioB = columnasBarajadas[1];
-    // 6 caminos: los 2 primeros con inicio distinto garantizado, el resto repartidos
-    const starts = [
-      inicioA,
-      inicioB,
-      columnasBarajadas[2] ?? inicioA,
-      columnasBarajadas[3] ?? inicioB,
-      columnasBarajadas[4] ?? inicioA,
-      columnasBarajadas[5] ?? inicioB,
-    ];
+    // los 2 primeros caminos empiezan obligatoriamente en columnas distintas;
+    // los otros 4 empiezan en cualquier columna (pueden coincidir), asi la fila 1 no sale siempre casi llena
+    const inicioA = Math.floor(Math.random() * columnas);
+    let inicioB = Math.floor(Math.random() * (columnas - 1));
+    if (inicioB >= inicioA) inicioB++;
+    const starts = [inicioA, inicioB, ...Array.from({ length: 4 }, () => Math.floor(Math.random() * columnas))];
 
     const caminos = starts.map((c) => [c]);
 
     for (let fila = 1; fila < filasJugables; fila++) {
-      // ordeno por columna actual para aplicar la regla de no cruce
-      const orden = caminos
-        .map((camino, i) => ({ i, col: camino[fila - 1] }))
-        .sort((a, b) => a.col - b.col || a.i - b.i);
+      // agrupo los caminos que estan en el mismo nodo: entre ellos el orden da igual
+      const grupos = new Map<number, number[]>();
+      caminos.forEach((camino, i) => {
+        const col = camino[fila - 1];
+        grupos.set(col, [...(grupos.get(col) ?? []), i]);
+      });
 
-      const siguientes = new Array<number>(caminos.length).fill(0);
+      // recorro los nodos de izquierda a derecha; para no cruzar, ningun camino puede subir
+      // mas a la izquierda que el camino mas a la derecha del nodo anterior
+      let minimo = 0;
+      for (const col of [...grupos.keys()].sort((a, b) => a - b)) {
+        const desde = Math.max(0, col - 1, minimo);
+        const hasta = Math.min(columnas - 1, col + 1);
+        if (desde > hasta) return null;
 
-      for (let k = 0; k < orden.length; k++) {
-        const idx = orden[k].i;
-        const colActual = orden[k].col;
-        const prevNext = k > 0 ? siguientes[orden[k - 1].i] : 0;
-        const nextColLimit = k < orden.length - 1 ? orden[k + 1].col + 1 : columnas - 1;
-        // no cruce: siguiente no puede ser menor que el siguiente del camino de la izquierda
-        const min = Math.max(0, colActual - 1, prevNext);
-        const max = Math.min(columnas - 1, colActual + 1, nextColLimit);
-        const opciones: number[] = [];
-        for (let c = min; c <= max; c++) opciones.push(c);
-        if (opciones.length === 0) return null;
-
-        // ligera preferencia por seguir recto para que se vea natural
-        const recto = opciones.find((c) => c === colActual);
-        let elegido = opciones[Math.floor(Math.random() * opciones.length)];
-        if (recto !== undefined && Math.random() < 0.45) elegido = recto;
-        siguientes[idx] = elegido;
-      }
-
-      for (let i = 0; i < caminos.length; i++) {
-        caminos[i].push(siguientes[i]);
+        // cada camino elige arriba-izquierda, arriba-recto o arriba-derecha (maximo 1 columna)
+        // y luego los ordeno, asi desde un nodo compartido se puede ramificar hacia cualquier lado
+        const indices = grupos.get(col)!;
+        const elegidos = indices.map(() => this.elegirSiguienteColumna(col, desde, hasta)).sort((a, b) => a - b);
+        indices.forEach((idx, k) => caminos[idx].push(elegidos[k]));
+        minimo = elegidos[elegidos.length - 1];
       }
     }
 
@@ -310,63 +337,51 @@ export class ElsuperMapaPage {
     return caminos;
   }
 
+  elegirSiguienteColumna(colActual: number, desde: number, hasta: number): number {
+    // ligera preferencia por seguir recto para que se vea natural
+    if (colActual >= desde && colActual <= hasta && Math.random() < 0.45) return colActual;
+    return desde + Math.floor(Math.random() * (hasta - desde + 1));
+  }
+
+  // nodos que todavia no tienen tipo: no cuentan al comprobar las reglas, porque aun no son nada
+  private sinAsignar = new Set<string>();
+
   asignarTipos() {
     const filasJugables = this.filasJugables;
+    // exactamente 7 filas antes del jefe contando hacia atras (con 15 filas es la fila 9)
+    const filaCofres = filasJugables - 6;
+    this.sinAsignar = new Set<string>();
 
     // reglas fijas por fila jugable
     for (const nodo of this.nodos) {
       if (nodo.tipo === 'inicio' || nodo.tipo === 'boss') continue;
       const fila = nodo.filaJugable ?? 0;
 
-      // fila 1: 100% combates normales
       if (fila === 1) {
+        // fila 1: 100% combates normales
         nodo.tipo = 'enemigo';
-        continue;
-      }
-
-      // exactamente 7 filas antes del final del acto: cofres del tesoro
-      if (fila === filasJugables - 6) {
+      } else if (fila === filaCofres) {
+        // toda la fila de cofres del tesoro
         nodo.tipo = 'reliquia';
-        continue;
-      }
-
-      // ultima fila antes del jefe: 100% hogueras
-      if (fila === filasJugables) {
+      } else if (fila === filasJugables) {
+        // ultima fila antes del jefe: 100% hogueras
         nodo.tipo = 'descanso';
-        continue;
+      } else {
+        this.sinAsignar.add(nodo.id);
       }
-
-      nodo.tipo = 'enemigo';
     }
 
-    // relleno el resto respetando restricciones
-    const candidatos = this.nodos
-      .filter((n) => {
-        const fila = n.filaJugable ?? 0;
-        return fila >= 2 && fila <= filasJugables - 1 && fila !== filasJugables - 6;
-      })
-      .sort(() => Math.random() - 0.5);
+    // relleno el resto fila a fila de abajo arriba (y en orden aleatorio dentro de cada fila):
+    // asi cuando elijo el tipo de un nodo sus padres ya son definitivos y cumplo todas las reglas en una pasada
+    for (let fila = 2; fila < filasJugables; fila++) {
+      const nodosFila = this.nodos
+        .filter((n) => n.filaJugable === fila && this.sinAsignar.has(n.id))
+        .sort(() => Math.random() - 0.5);
 
-    for (const nodo of candidatos) {
-      const fila = nodo.filaJugable ?? 0;
-      const opciones = this.opcionesValidasParaNodo(nodo, fila, filasJugables);
-      nodo.tipo = this.elegirTipo(opciones);
-    }
-
-    // segunda pasada para arreglar conflictos de "mismo tipo en salidas multiples"
-    for (let i = 0; i < 6; i++) {
-      let cambios = 0;
-      for (const nodo of this.nodos) {
-        if (nodo.tipo === 'inicio' || nodo.tipo === 'boss') continue;
-        const fila = nodo.filaJugable ?? 0;
-        if (fila === 1 || fila === filasJugables || fila === filasJugables - 6) continue;
-        if (!this.tipoEsValido(nodo, nodo.tipo, filasJugables)) {
-          const opciones = this.opcionesValidasParaNodo(nodo, fila, filasJugables);
-          nodo.tipo = this.elegirTipo(opciones);
-          cambios++;
-        }
+      for (const nodo of nodosFila) {
+        nodo.tipo = this.elegirTipo(this.opcionesValidasParaNodo(nodo, fila, filasJugables));
+        this.sinAsignar.delete(nodo.id);
       }
-      if (cambios === 0) break;
     }
   }
 
@@ -386,8 +401,9 @@ export class ElsuperMapaPage {
     if (fila === filasJugables && tipo !== 'descanso') return false;
     if (fila === filasJugables - 6 && tipo !== 'reliquia') return false;
 
-    const padres = this.getPadres(nodo.id);
-    const hijos = this.getHijos(nodo.id);
+    const asignado = (n: NodoMapa) => !this.sinAsignar.has(n.id);
+    const padres = this.getPadres(nodo.id).filter(asignado);
+    const hijos = this.getHijos(nodo.id).filter(asignado);
 
     // no dos seguidos del mismo tipo especial en un mismo camino
     if (tipo === 'elite' && padres.some((p) => p.tipo === 'elite')) return false;
@@ -398,9 +414,10 @@ export class ElsuperMapaPage {
     if (tipo === 'tienda' && hijos.some((h) => h.tipo === 'tienda')) return false;
 
     // un nodo con multiples salidas no puede llevar a dos salas del mismo tipo
+    // (solo cuento los hermanos que ya tienen tipo)
     for (const padre of padres) {
-      const hermanos = this.getHijos(padre.id).filter((h) => h.id !== nodo.id);
-      if (this.getHijos(padre.id).length > 1 && hermanos.some((h) => h.tipo === tipo)) return false;
+      const hermanos = this.getHijos(padre.id).filter((h) => h.id !== nodo.id && asignado(h));
+      if (hermanos.some((h) => h.tipo === tipo)) return false;
     }
 
     return true;
@@ -476,19 +493,154 @@ export class ElsuperMapaPage {
     this.nodoActualId = nodo.id;
     this.visitados.add(nodo.id);
     this.actualizarDisponibles();
+    this.encuentro = this.acto === 1 && nodo.tipo === 'enemigo' ? crearEncuentro() : undefined;
     this.guardarEstadoActo(this.acto);
+    if (this.encuentro) {
+      this.nodoHover = null;
+      void this.router.navigateByUrl('/batalla');
+      return;
+    }
+    // llevo la vista hacia arriba, a donde esta ahora el jugador
+    this.centrarEnActual(true);
+  }
+
+  // para elegir nodo con el teclado (Enter o Espacio) igual que con el raton
+  teclaNodo(evento: Event, nodo: NodoMapa) {
+    evento.preventDefault();
+    this.seleccionarNodo(nodo);
   }
 
   actualizarDisponibles() {
     // calculo los siguientes nodos posibles segun las conexiones del nodo actual
     this.disponibles = new Set<string>();
-    if (!this.nodoActualId) return;
-
-    for (const conexion of this.conexiones) {
-      if (conexion.from === this.nodoActualId) {
-        this.disponibles.add(conexion.to);
+    if (this.nodoActualId) {
+      for (const conexion of this.conexiones) {
+        if (conexion.from === this.nodoActualId) {
+          this.disponibles.add(conexion.to);
+        }
       }
     }
+    this.calcularAlcanzables();
+  }
+
+  // recorro el mapa hacia arriba desde el nodo actual: lo que no se puede alcanzar ya se pinta apagado
+  calcularAlcanzables() {
+    const alcanzables = new Set<string>();
+    const pendientes = this.nodoActualId ? [this.nodoActualId] : [];
+    while (pendientes.length) {
+      const id = pendientes.pop()!;
+      if (alcanzables.has(id)) continue;
+      alcanzables.add(id);
+      for (const conexion of this.conexiones) {
+        if (conexion.from === id) pendientes.push(conexion.to);
+      }
+    }
+    this.alcanzables = alcanzables;
+  }
+
+  esAlcanzable(id: string): boolean {
+    return this.alcanzables.has(id) || this.visitados.has(id);
+  }
+
+  conexionApagada(conexion: ConexionMapa): boolean {
+    // un camino queda apagado si ni se ha recorrido ni se puede recorrer ya
+    if (this.conexionRecorrida(conexion)) return false;
+    return !(this.alcanzables.has(conexion.from) && this.alcanzables.has(conexion.to));
+  }
+
+  calcularFilasEtiquetas() {
+    // un numero por cada fila jugable, en el margen izquierdo
+    this.filasEtiquetas = Array.from({ length: this.filasJugables }, (_, i) => ({
+      numero: i + 1,
+      y: this.alto - this.margenY - (i + 1) * this.espacioFila,
+    }));
+  }
+
+  generarDecoracion(): Decoracion[] {
+    // pongo pinos, arbustos, rocas y hierba al azar, pero solo donde no tapen nodos ni caminos
+    const adornos: Decoracion[] = [];
+    const tipos: Decoracion['tipo'][] = ['pino', 'pino', 'arbusto', 'roca', 'hierba', 'hierba'];
+    const muestras = this.conexiones.flatMap((c) => {
+      const a = this.getNodo(c.from)!;
+      const b = this.getNodo(c.to)!;
+      return [0.25, 0.5, 0.75].map((t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }));
+    });
+    const libre = (x: number, y: number) =>
+      this.nodos.every((n) => (n.x - x) ** 2 + (n.y - y) ** 2 > (n.tipo === 'boss' ? 4900 : 1600)) &&
+      muestras.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 > 24 ** 2) &&
+      adornos.every((a) => (a.x - x) ** 2 + (a.y - y) ** 2 > 30 ** 2);
+
+    for (let intento = 0; intento < 900 && adornos.length < 70; intento++) {
+      const x = 46 + Math.random() * (this.ancho - 70);
+      const y = 70 + Math.random() * (this.alto - 150);
+      if (!libre(x, y)) continue;
+      adornos.push({
+        tipo: tipos[Math.floor(Math.random() * tipos.length)],
+        x,
+        y,
+        escala: 0.75 + Math.random() * 0.5,
+        giro: Math.random() < 0.5,
+      });
+    }
+    // los de arriba primero para que los de abajo queden delante (sensacion de profundidad)
+    return adornos.sort((a, b) => a.y - b.y);
+  }
+
+  // muevo el scroll del mapa para que el nodo actual quede centrado (al entrar, al avanzar o al cambiar de acto)
+  centrarEnActual(suave: boolean) {
+    setTimeout(() => {
+      const zona = this.zonaMapa?.nativeElement;
+      const svg = zona?.querySelector('svg');
+      const nodo = this.nodoActual;
+      if (!zona || !svg || !nodo) return;
+      const escala = svg.clientWidth / this.ancho;
+      // apunto un poco por encima del nodo para que se vean bien las opciones siguientes
+      const objetivo = (nodo.y - this.espacioFila * 1.2) * escala - zona.clientHeight / 2;
+      const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      zona.scrollTo({ top: Math.max(0, objetivo), behavior: suave && !reducido ? 'smooth' : 'auto' });
+    });
+  }
+
+  ionViewDidEnter() {
+    this.centrarEnActual(false);
+  }
+
+  getDescripcion(tipo?: TipoNodo): string {
+    switch (tipo) {
+      case 'enemigo':
+        return 'Combate contra monstruos';
+      case 'elite':
+        return 'Enemigo muy fuerte, mejor botín';
+      case 'descanso':
+        return 'Descansa y recupera vida';
+      case 'tienda':
+        return 'Compra cartas y objetos';
+      case 'reliquia':
+        return 'Cofre del tesoro';
+      case 'random':
+        return 'Puede pasar cualquier cosa';
+      case 'boss':
+        return 'Jefe final del acto';
+      default:
+        return 'Punto de partida';
+    }
+  }
+
+  // posicion del cartel del nodo con el raton encima, sin que se salga por los lados
+  get carteX(): number {
+    return Math.min(this.ancho - 96, Math.max(96, this.nodoHover?.x ?? 0));
+  }
+
+  // nombres de las salas que se pueden elegir ahora mismo (para el texto de ayuda)
+  get opcionesTexto(): string {
+    const nombres = [...new Set([...this.disponibles].map((id) => this.getTipoNombre(this.getNodo(id)?.tipo)))];
+    return nombres.join(' · ');
+  }
+
+  get pisoActualTexto(): string {
+    const fila = this.nodoActual?.filaJugable;
+    if (this.nodoActual?.tipo === 'boss') return 'Jefe';
+    return fila ? `${fila} / ${this.filasJugables}` : `0 / ${this.filasJugables}`;
   }
 
   esDisponible(id: string): boolean {
@@ -514,6 +666,10 @@ export class ElsuperMapaPage {
   }
 
   getConexionPath(conexion: ConexionMapa): string {
+    return conexion.d ?? this.calcularCurva(conexion);
+  }
+
+  calcularCurva(conexion: ConexionMapa): string {
     const desde = this.getNodo(conexion.from);
     const hasta = this.getNodo(conexion.to);
     if (!desde || !hasta) return '';

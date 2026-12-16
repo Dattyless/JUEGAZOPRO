@@ -72,14 +72,18 @@
           <span class="btn-marker right">◆</span>
         </button>
 
-        <button class="menu-btn" type="button" aria-haspopup="dialog" (click)="indice.showModal()">
+        <button #abrirIndice class="menu-btn" type="button" aria-haspopup="dialog" (click)="indice.showModal()">
           <span class="btn-marker">◆</span>
           <span class="btn-label">ÍNDICE</span>
           <span class="btn-marker right">◆</span>
         </button>
       </nav>
       <dialog #indice class="indice" aria-labelledby="titulo-indice">
-        <app-index />
+        @defer (on interaction(abrirIndice)) {
+          <app-index />
+        } @loading {
+          <p role="status">Cargando índice…</p>
+        }
       </dialog>
     </div>
   </div>
