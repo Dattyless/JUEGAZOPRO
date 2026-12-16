@@ -1,0 +1,70 @@
+<div class="energia" [attr.data-tema]="tema()" [attr.role]="maxima() == null ? 'img' : 'meter'"
+     [attr.aria-label]="maxima() == null ? 'Coste de energía: ' + actual() : 'Energía'"
+     [attr.aria-valuemin]="maxima() == null ? null : 0" [attr.aria-valuemax]="maxima()" [attr.aria-valuenow]="maxima() == null ? null : actual()">
+  @if (maxima() != null) { <div class="aura" aria-hidden="true"></div> }
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <defs>
+      <linearGradient id="biselEnergia{{ id }}" x2="0" y2="1">
+        <stop stop-color="#fff" stop-opacity=".95"/>
+        <stop offset=".4" stop-color="#fff" stop-opacity=".08"/>
+        <stop offset=".68" stop-color="#10021f" stop-opacity=".6"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".45"/>
+      </linearGradient>
+      <radialGradient id="gemaEnergia{{ id }}" cx=".42" cy=".2" r=".76">
+        <stop stop-color="#fff" stop-opacity=".65"/>
+        <stop offset=".32" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".82" stop-color="#140622" stop-opacity=".42"/>
+        <stop offset="1" stop-color="#12041b" stop-opacity=".78"/>
+      </radialGradient>
+    </defs>
+    <g stroke-linejoin="round">
+      <path [attr.d]="contorno()" fill="currentColor" stroke="#180d23" stroke-width="6"/>
+      <path [attr.d]="contorno()" attr.fill="url(#biselEnergia{{ id }})" stroke="var(--luz)" stroke-width="1.8"/>
+      <g transform="translate(7.2 7.2) scale(.88)">
+        <path [attr.d]="contorno()" fill="currentColor" stroke="var(--sombra)" stroke-width="4"/>
+        <path [attr.d]="contorno()" attr.fill="url(#gemaEnergia{{ id }})" stroke="var(--luz)" stroke-width="1.4"/>
+      </g>
+    </g>
+    @switch (tema()) {
+      @case ('oro') {
+        <circle cx="60" cy="60" r="35" stroke="var(--sombra)" stroke-width="6" fill="none"/>
+        <circle cx="60" cy="60" r="35" stroke="#fff4b1" stroke-width="4" stroke-dasharray="2 5.33" fill="none"/>
+        <path fill="#fff6bb" d="M60 9 66 32 60 42 54 32ZM60 111 54 88 60 78 66 88ZM9 60 23 54V66ZM111 60 97 54V66Z"/>
+        <path fill="#ba5000" d="M60 12V39L65 32ZM60 108V81L55 88Z"/>
+      }
+      @case ('sombras') {
+        <path fill="#330568" d="M13 31 41 51 24 45 24 53ZM107 31 79 51 96 45 96 53ZM29 81 60 91 91 81 60 108Z"/>
+        <path fill="#9cfbff" d="M60 13 67 34 60 43 53 34ZM39 87 60 93 81 87 60 100Z"/>
+        <path fill="#6122dc" d="M60 22 63 33 60 38 57 33Z"/>
+      }
+      @case ('ajedrez') {
+        <path fill="#302b41" d="M26 35H94V41H26ZM20 87H100V98H20Z"/>
+        <path fill="#fff4d1" d="M20 87H30V97H20ZM40 87H50V97H40ZM60 87H70V97H60ZM80 87H90V97H80Z"/>
+        <path fill="#ffca55" stroke="#39233a" stroke-width="2" d="M60 26 69 36 60 46 51 36Z"/>
+      }
+      @case ('cosplay') {
+        <path d="M60 98Q22 71 20 48C18 22 45 19 60 41 75 19 102 22 100 48Q98 71 60 98Z" stroke="#fff4fa" stroke-width="2.6" stroke-dasharray="4 4" fill="none"/>
+        <path fill="#ffb5eb" stroke="#912366" stroke-width="2" d="M60 84Q39 68 42 88Q41 99 60 89Q79 99 78 88Q81 68 60 84Z"/>
+        <circle cx="60" cy="86" r="5" fill="#fff4cb"/>
+      }
+      @case ('dormitorio') {
+        <path fill="#fff1ce" stroke="#184260" stroke-width="2" d="M28 37Q16 30 16 16Q24 23 38 22ZM92 37Q104 30 104 16Q96 23 82 22Z"/>
+        <g fill="#783dd2">
+          <ellipse cx="46" cy="32" rx="8" ry="6"/>
+          <circle cx="68" cy="27" r="5"/>
+          <ellipse cx="78" cy="38" rx="6" ry="4"/>
+          <circle cx="79" cy="82" r="7"/>
+          <ellipse cx="46" cy="85" rx="6" ry="4"/>
+        </g>
+      }
+    }
+    <path d="M28 44Q39 27 57 37L43 40Z" fill="#fff" opacity=".58"/>
+    @if (maxima() != null) {
+    <g fill="white">
+      <path class="brillo" d="M22 13 25 26 36 29 25 32 22 45 19 32 8 29 19 26Z"/>
+      <path class="brillo" d="M94 69 96 78 104 80 96 82 94 91 92 82 84 80 92 78Z"/>
+    </g>
+    }
+  </svg>
+  <b aria-hidden="true">{{ actual() }}@if (maxima() != null) {/{{ maxima() }}}</b>
+</div>

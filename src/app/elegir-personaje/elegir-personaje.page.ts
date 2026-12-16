@@ -1,4 +1,6 @@
-import { AfterViewInit, Component, ElementRef, inject, NgZone, OnDestroy, ViewChild } from '@angular/core';
+import {
+  AfterViewInit, Component, ElementRef, HostListener, inject, NgZone, OnDestroy, QueryList, ViewChild, ViewChildren,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 
@@ -12,7 +14,12 @@ import datos from '../../assets/data/Personajes.json';
 })
 export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
   readonly personajes = datos.Personajes;
-  seleccionado = this.personajes[0];
+  seleccionado = this.personajes.find(p => p.nombre === localStorage.getItem('personajeSeleccionado'))
+    ?? this.personajes[0];
+  // Sentido del último cambio (1 = siguiente, -1 = anterior) para que el retrato entre por el lado correcto.
+  direccion = 1;
+  readonly maxVida = Math.max(...this.personajes.map((p) => p.vidaMaxima));
+  readonly maxMonedas = Math.max(...this.personajes.map((p) => p.monedasIniciales));
 
   readonly temas: Record<string, string> = {
     'Pirate Token de Fortnite': 'oro',
@@ -25,6 +32,13 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
   @ViewChild('lienzo', { static: true }) private lienzo!: ElementRef<HTMLCanvasElement>;
 
   @ViewChild('retrato', { static: true }) private retrato!: ElementRef<HTMLElement>;
+
+  @ViewChildren('mini') private minis!: QueryList<ElementRef<HTMLButtonElement>>;
+
+  private rugiendo = false;
+  private toqueX = 0;
+  private toqueY = 0;
+  private limites = { izq: -400, der: 400, arriba: -270, abajo: 270 };
 
   private contexto: CanvasRenderingContext2D | null = null;
   private observador?: ResizeObserver;
@@ -51,12 +65,55 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     });
   }
 
-  seleccionar(personaje: typeof this.seleccionado) {
+  seleccionar(personaje: typeof this.seleccionado, direccion?: number) {
     if (personaje === this.seleccionado) return;
+    this.direccion = direccion ??
+      Math.sign(this.personajes.indexOf(personaje) - this.personajes.indexOf(this.seleccionado));
     this.retrato.nativeElement.style.removeProperty('--cara-token');
+    this.retrato.nativeElement.classList.remove('rugiendo');
+    this.rugiendo = false;
     this.seleccionado = personaje;
     this.tiempo = 0;
     this.reiniciar();
+  }
+
+  // Pasa al personaje anterior o siguiente dando la vuelta al llegar a un extremo.
+  guardarPersonaje() {
+    localStorage.setItem('personajeSeleccionado', this.seleccionado.nombre);
+  }
+
+  mover(paso: number) {
+    const total = this.personajes.length;
+    const actual = this.personajes.indexOf(this.seleccionado);
+    this.seleccionar(this.personajes[(actual + paso + total) % total], paso);
+  }
+
+  // Flechas del teclado (y A/D) para cambiar de personaje sin ratón.
+  @HostListener('document:keydown', ['$event'])
+  tecla(evento: KeyboardEvent) {
+    if (!this.activa || evento.defaultPrevented || evento.altKey || evento.ctrlKey || evento.metaKey) return;
+    const objetivo = evento.target as HTMLElement | null;
+    if (objetivo?.closest('input, textarea, select, [contenteditable]')) return;
+    const paso = ({ ArrowLeft: -1, ArrowRight: 1, a: -1, d: 1, A: -1, D: 1 } as Record<string, number>)[evento.key];
+    if (!paso) return;
+    evento.preventDefault();
+    const enMiniaturas = !!objetivo?.closest('.miniaturas');
+    this.mover(paso);
+    if (enMiniaturas) {
+      setTimeout(() => this.minis.get(this.personajes.indexOf(this.seleccionado))?.nativeElement.focus());
+    }
+  }
+
+  // Deslizar el dedo sobre el retrato o la ficha también cambia de personaje.
+  empezarToque(evento: PointerEvent) {
+    this.toqueX = evento.clientX;
+    this.toqueY = evento.clientY;
+  }
+
+  terminarToque(evento: PointerEvent) {
+    const dx = evento.clientX - this.toqueX;
+    const dy = evento.clientY - this.toqueY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) this.mover(dx < 0 ? 1 : -1);
   }
 
   ionViewWillEnter() {
@@ -64,7 +121,7 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     this.reiniciar();
   }
 
-  ionViewDidLeave() {
+  ionViewWillLeave() {
     this.activa = false;
     this.reiniciar();
   }
@@ -84,19 +141,28 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     this.ancho = canvas.clientWidth;
     this.alto = canvas.clientHeight;
     if (!this.ancho || !this.alto) return;
-    const pixel = Math.min(devicePixelRatio, 2);
+    // Limita solo la capa de partículas en pantallas grandes o de alta densidad.
+    const pixel = Math.min(devicePixelRatio, 1.5, Math.sqrt(1440000 / (this.ancho * this.alto)));
     const w = Math.round(this.ancho * pixel);
     const h = Math.round(this.alto * pixel);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
-    this.zona.runOutsideAngular(() => this.pintar(performance.now()));
+    // Usa el mismo reloj desde el primer fotograma, incluso al cambiar rápido de personaje.
+    this.zona.runOutsideAngular(() => {
+      this.cuadro = requestAnimationFrame(this.pintar);
+    });
   };
 
   private readonly pintar = (ahora: number) => {
     const c = this.contexto!;
-    if (this.anterior) this.tiempo += Math.min((ahora - this.anterior) / 1000, .08);
+    const delta = Math.max(0, ahora - this.anterior);
+    if (this.anterior && delta < 15 && !this.preferencia?.matches) {
+      this.cuadro = requestAnimationFrame(this.pintar);
+      return;
+    }
+    if (this.anterior) this.tiempo += Math.min(delta / 1000, .08);
     this.anterior = ahora;
     const t = this.preferencia?.matches ? 1.15 : this.tiempo;
     c.resetTransform();
@@ -107,17 +173,244 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     const centro = this.ancho * (this.ancho / this.alto < 1.35 ? .5 : .69);
     c.translate(centro, this.alto * .53);
     c.scale(escala, escala);
+    // Bordes visibles del lienzo en coordenadas del dibujo, para repartir partículas por toda la escena.
+    this.limites = {
+      izq: -centro / escala, der: (this.ancho - centro) / escala,
+      arriba: -this.alto * .53 / escala, abajo: this.alto * .47 / escala,
+    };
     c.save();
     switch (this.temas[this.seleccionado.nombre]) {
-      case 'oro': this.oro(c, t); break;
-      case 'ajedrez': this.ajedrez(c, t); break;
-      case 'sombras': this.sombras(c, t); break;
-      case 'cosplay': this.lazo(c, t); break;
-      case 'dormitorio': this.medidor(c, t); break;
+      case 'oro':
+        this.motas(c, t, ['#ffd36b', '#fff1b8', '#f3a93a'], 26, .1, 2.2);
+        this.oro(c, t);
+        this.brillosOro(c, t);
+        break;
+      case 'ajedrez':
+        this.tablero(c, t);
+        this.motas(c, t, ['#ffe7b3', '#fff8e4'], 18, .075, 1.6);
+        this.ajedrez(c, t);
+        break;
+      case 'sombras':
+        this.niebla(c, t, '96,70,190', 150);
+        this.motas(c, t, ['#a77dff', '#6f5bd6', '#d9c6ff'], 34, .13, 2);
+        this.sombras(c, t);
+        this.niebla(c, t * 1.3 + 40, '60,40,140', 185);
+        break;
+      case 'cosplay':
+        this.lentejuelas(c, t);
+        this.lazo(c, t);
+        this.flashes(c, t);
+        break;
+      case 'dormitorio':
+        this.motas(c, t, ['#bfe0ff', '#8fd8ff', '#e2d4ff'], 22, .065, 1.8);
+        this.rugido(c, t);
+        this.medidor(c, t);
+        break;
     }
     c.restore();
     if (!this.preferencia?.matches) this.cuadro = requestAnimationFrame(this.pintar);
   };
+
+  // Número pseudoaleatorio fijo (0..1) para que cada partícula tenga siempre su sitio sin guardar estado.
+  private azar(n: number) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  // Partículas que suben despacio y se balancean: polvo de oro, sombras, motas de luz...
+  private motas(c: CanvasRenderingContext2D, t: number, colores: string[], cantidad: number, velocidad: number, tamano: number) {
+    const { izq, der, arriba, abajo } = this.limites;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < cantidad; i++) {
+      const a = this.azar(i), b = this.azar(i + 50), d = this.azar(i + 100), e = this.azar(i + 150);
+      const fase = (t * velocidad * (.6 + b * .8) + d) % 1;
+      const x = izq + (der - izq) * a + 16 * Math.sin(t * (.4 + e * .6) + i);
+      const y = abajo + 10 - (abajo - arriba + 20) * fase;
+      const r = tamano * (.45 + e);
+      const alfa = Math.sin(fase * Math.PI) * (.35 + .5 * b) * (.75 + .25 * Math.sin(t * 3 + i));
+      c.fillStyle = colores[i % colores.length];
+      c.globalAlpha = alfa * .2;
+      c.beginPath(); c.arc(x, y, r * 3, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = alfa;
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+
+  // Estrella de cuatro puntas, el típico destello de brillo.
+  private destello(c: CanvasRenderingContext2D, x: number, y: number, r: number, alfa: number, color = '#fffbe6') {
+    if (alfa <= 0) return;
+    c.save();
+    c.translate(x, y);
+    c.globalAlpha = alfa;
+    c.fillStyle = color;
+    c.beginPath(); c.moveTo(0, -r);
+    c.quadraticCurveTo(0, 0, r, 0); c.quadraticCurveTo(0, 0, 0, r);
+    c.quadraticCurveTo(0, 0, -r, 0); c.quadraticCurveTo(0, 0, 0, -r); c.fill();
+    c.globalAlpha = alfa * .5;
+    c.beginPath(); c.arc(0, 0, r * .28, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  // Destellos que parpadean alrededor del token, como el brillo de un objeto legendario.
+  private brillosOro(c: CanvasRenderingContext2D, t: number) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 11; i++) {
+      const angulo = this.azar(i + 300) * Math.PI * 2;
+      const radio = 95 + this.azar(i + 320) * 150;
+      const periodo = 1.4 + this.azar(i + 340) * 1.6;
+      const onda = Math.max(0, Math.sin((t / periodo + this.azar(i + 360)) * Math.PI * 2));
+      const tam = 5 + this.azar(i + 380) * 9;
+      this.destello(c, Math.cos(angulo) * radio * .8, Math.sin(angulo) * radio * .95 - 10, tam * (.6 + .4 * onda), onda ** 3 * .9);
+    }
+    c.restore();
+  }
+
+  // Suelo de tablero en perspectiva bajo Ayanokouji, con un reflejo de luz que lo recorre.
+  private tablero(c: CanvasRenderingContext2D, t: number) {
+    const { izq, der, abajo } = this.limites;
+    const horizonte = 92;
+    const fondo = abajo + 4;
+    c.save();
+    c.beginPath(); c.rect(izq, horizonte, der - izq, fondo - horizonte); c.clip();
+    // Casillas alternas muy suaves para que se lea como tablero sin tapar el fondo.
+    const filas = 7, columnas = 16;
+    const prof = (n: number) => horizonte + (fondo - horizonte) * (n / filas) ** 1.7;
+    for (let f = 0; f < filas; f++) {
+      const y0 = prof(f), y1 = prof(f + 1);
+      const k0 = .28 + .72 * (f / filas) ** 1.7, k1 = .28 + .72 * ((f + 1) / filas) ** 1.7;
+      for (let col = -columnas / 2; col < columnas / 2; col++) {
+        if ((f + col) % 2 === 0) continue;
+        const ancho = 62;
+        c.fillStyle = 'rgba(255,226,160,' + (.06 + .1 * f / filas) + ')';
+        c.beginPath();
+        c.moveTo(col * ancho * k0, y0); c.lineTo((col + 1) * ancho * k0, y0);
+        c.lineTo((col + 1) * ancho * k1, y1); c.lineTo(col * ancho * k1, y1); c.fill();
+      }
+    }
+    const brillo = (t * .12) % 1;
+    const barrido = c.createLinearGradient(izq + (der - izq) * (brillo * 1.6 - .3), 0, izq + (der - izq) * (brillo * 1.6 - .1), 0);
+    barrido.addColorStop(0, '#ffe0a000'); barrido.addColorStop(.5, '#ffe0a022'); barrido.addColorStop(1, '#ffe0a000');
+    c.fillStyle = barrido;
+    c.fillRect(izq, horizonte, der - izq, fondo - horizonte);
+    const desvanecer = c.createLinearGradient(0, horizonte, 0, horizonte + 50);
+    desvanecer.addColorStop(0, '#14141eff'); desvanecer.addColorStop(1, '#14141e00');
+    c.globalCompositeOperation = 'destination-out';
+    c.fillStyle = desvanecer; c.fillRect(izq, horizonte, der - izq, 50);
+    c.restore();
+  }
+
+  // Bancos de niebla de sombra que se arrastran por el suelo de la mazmorra.
+  private niebla(c: CanvasRenderingContext2D, t: number, rgb: string, altura: number) {
+    const { izq, der } = this.limites;
+    const ancho = der - izq + 300;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++) {
+      const sentido = i % 2 ? 1 : -1;
+      const recorrido = t * 17 * sentido * (.6 + this.azar(i + 400)) + this.azar(i + 420) * ancho;
+      const x = izq - 150 + ((recorrido % ancho) + ancho) % ancho;
+      const y = altura + i * 7 + 4 * Math.sin(t * .7 + i);
+      // Uso una nube ya pintada (sprite) en vez de crear un degradado nuevo en cada fotograma.
+      c.drawImage(this.nube(rgb), x - 156, y - 46, 312, 92);
+    }
+    c.restore();
+  }
+
+  private readonly nubes = new Map<string, HTMLCanvasElement>();
+
+  private nube(rgb: string) {
+    let sprite = this.nubes.get(rgb);
+    if (!sprite) {
+      sprite = document.createElement('canvas');
+      sprite.width = 96; sprite.height = 96;
+      const g = sprite.getContext('2d')!;
+      const degradado = g.createRadialGradient(48, 48, 0, 48, 48, 46);
+      degradado.addColorStop(0, 'rgba(' + rgb + ',.2)'); degradado.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.fillStyle = degradado; g.fillRect(0, 0, 96, 96);
+      this.nubes.set(rgb, sprite);
+    }
+    return sprite;
+  }
+
+  // Lentejuelas de colores que caen girando, el brillo de un traje de cosplay recién terminado.
+  private lentejuelas(c: CanvasRenderingContext2D, t: number) {
+    const { izq, der, arriba, abajo } = this.limites;
+    const colores = ['#ffc6e3', '#fff3fa', '#d9b8ff', '#ff9fcb'];
+    c.save();
+    for (let i = 0; i < 26; i++) {
+      const fase = (t * (.07 + this.azar(i + 500) * .07) + this.azar(i + 520)) % 1;
+      const x = izq + (der - izq) * this.azar(i + 540) + 22 * Math.sin(t * .9 + i * 1.7);
+      const y = arriba - 10 + (abajo - arriba + 20) * fase;
+      const giro = t * (2 + this.azar(i + 560) * 3) + i;
+      const tam = 2.5 + this.azar(i + 580) * 3;
+      c.save(); c.translate(x, y); c.rotate(giro * .4);
+      c.scale(Math.max(.15, Math.abs(Math.cos(giro))), 1);
+      c.globalAlpha = Math.min(1, fase * 6, (1 - fase) * 6) * .8;
+      c.fillStyle = colores[i % colores.length];
+      c.beginPath(); c.moveTo(0, -tam); c.lineTo(tam * .8, 0); c.lineTo(0, tam); c.lineTo(-tam * .8, 0); c.fill();
+      c.restore();
+      // Cuando la lentejuela queda de cara a la luz, suelta un destello.
+      const cara = Math.cos(giro);
+      if (cara > .93) this.destello(c, x, y, tam * 2.6, (cara - .93) * 12, '#ffffff');
+    }
+    c.restore();
+  }
+
+  // Flashes de cámara de una sesión de fotos de cosplay.
+  private flashes(c: CanvasRenderingContext2D, t: number) {
+    const periodo = 2.4;
+    const ciclo = Math.floor(t / periodo);
+    const fase = t - ciclo * periodo;
+    const dura = .55;
+    if (fase > dura) return;
+    const k = fase / dura;
+    const x = -230 + this.azar(ciclo + 700) * 430;
+    const y = -215 + this.azar(ciclo + 720) * 210;
+    const alfa = (1 - k) ** 2;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    const luz = c.createRadialGradient(x, y, 0, x, y, 40 + 150 * k);
+    luz.addColorStop(0, 'rgba(255,255,255,' + .55 * alfa + ')');
+    luz.addColorStop(.35, 'rgba(255,214,236,' + .18 * alfa + ')');
+    luz.addColorStop(1, 'rgba(255,214,236,0)');
+    c.fillStyle = luz;
+    c.fillRect(x - 200, y - 200, 400, 400);
+    this.destello(c, x, y, 52 * (1 - k * .4), alfa);
+    c.save(); c.translate(x, y); c.rotate(Math.PI / 4);
+    this.destello(c, 0, 0, 22 * (1 - k * .4), alfa * .7);
+    c.restore();
+    c.restore();
+  }
+
+  // Ondas del rugido de Sullivan, que salen cuando el medidor de sustos llega a su pico.
+  private rugido(c: CanvasRenderingContext2D, t: number) {
+    const fase = ((t % 7) + 7) % 7;
+    // Al rugir, el retrato tiembla medio segundo. Solo pongo o quito una clase (la animación la hace el CSS
+    // en la tarjeta gráfica), en vez de cambiar un estilo en cada fotograma, que obligaba a repintar el retrato.
+    const rugiendo = fase > 3.2 && fase < 3.75;
+    if (rugiendo !== this.rugiendo) {
+      this.rugiendo = rugiendo;
+      this.retrato.nativeElement.classList.toggle('rugiendo', rugiendo);
+    }
+    c.save();
+    for (let j = 0; j < 3; j++) {
+      const edad = fase - 3.2 - j * .24;
+      if (edad < 0 || edad > 1.7) continue;
+      const vida = (1 - edad / 1.7) ** .7;
+      const r = 70 + edad * 330;
+      // Ondas que se expanden desde la cabeza de Sullivan y asoman alrededor de su silueta.
+      // Halo ancho y suave + línea fina brillante: parece un resplandor sin usar shadowBlur, que es muy lento.
+      c.beginPath(); c.ellipse(60, -150, r, r * .82, 0, 0, Math.PI * 2);
+      c.strokeStyle = 'rgba(124,196,255,' + .22 * vida + ')';
+      c.lineWidth = 6 + 14 * vida; c.stroke();
+      c.strokeStyle = 'rgba(214,238,255,' + .8 * vida + ')';
+      c.lineWidth = 1.5 + 4 * vida; c.stroke();
+    }
+    c.restore();
+  }
 
   private readonly relieveMoneda = new Path2D('M0 -7L2 -2 6 0 2 2 0 7 -2 2 -6 0 -2 -2Z');
 
@@ -127,7 +420,9 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     const angulo = 360 * u * u * (3 - 2 * u);
     const retrato = this.retrato.nativeElement;
     const cara = this.preferencia?.matches ? 1 : Math.cos(angulo * Math.PI / 180);
-    retrato.style.setProperty('--cara-token', String(cara));
+    if (retrato.style.getPropertyValue('--cara-token') !== String(cara)) {
+      retrato.style.setProperty('--cara-token', String(cara));
+    }
     for (let i = 0; i < 10; i++) {
       const fase = ciclo - .65 - i * .085;
       if (fase < 0 || fase > 2.8) continue;
@@ -267,7 +562,7 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     c.translate(142, -79);
     c.rotate(-.11);
     const fase = t % 7.6;
-    const avance = Math.min(1, fase / 5.3);
+    const avance = Math.max(0, Math.min(1, fase / 5.3));
     const indice = Math.min(this.patron.length - 2, Math.floor(avance * 180));
     const a = this.patron[indice], b = this.patron[indice + 1];
     const mezcla = avance * 180 - indice;

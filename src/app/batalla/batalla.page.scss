@@ -1,0 +1,205 @@
+main {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100%;
+  color: #fff9eb;
+  background: #101222;
+  font-family: Georgia, serif;
+  padding: max(10px, env(safe-area-inset-top)) 4vw max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.fondo, main::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+main::before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(#060717cd, transparent 47%, transparent 76%, #03041870);
+}
+
+header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+button {
+  justify-self: start;
+  background: #0c0b18cc;
+  border: 1px solid #e6bf77;
+  border-radius: 8px;
+  color: #ffe4af;
+  font: 600 1rem system-ui;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+button:hover { background: #443222; }
+button span { margin-right: 4px; }
+
+h1 {
+  margin: 0;
+  font: bold clamp(14px, 2vw, 22px) Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  color: #ffe0a2;
+}
+
+.duelo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 13% 1fr;
+  margin: 2vh auto 0;
+  width: min(100%, 1250px);
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  --tono: #72edbd;
+}
+
+.rival {
+  text-align: right;
+  --tono: #ff847b;
+}
+
+.datos {
+  display: flex;
+  gap: clamp(6px, 1vw, 16px);
+  align-items: center;
+  padding-bottom: 6px;
+}
+.rival .datos { flex-direction: row-reverse; }
+h2 {
+  margin: 0;
+  font: bold clamp(14px, min(2.1vw, 3.2vh), 28px)/1.12 Georgia, serif;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 3px #090719, 0 0 8px #080718;
+}
+.nombre { min-width: 0; }
+.intencion {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  margin-top: .32em;
+  font: 700 clamp(12px, 1.15vw, 17px)/1 system-ui;
+  background: #27141bee;
+  color: #ff9986;
+  border-radius: 1em;
+  padding: .26em .68em;
+}
+.intencion svg { width: 1.1em; }
+.intencion b { color: white; font-size: 1.13em; }
+.defensa { color: #8edcff; background: #0c2039ef; }
+
+strong {
+  text-align: center;
+  margin-top: 1vh;
+  color: #ffdf97;
+  font: italic 900 clamp(20px, 4vw, 54px) Georgia, serif;
+  text-shadow: 0 3px 6px #14071b;
+}
+
+.escena {
+  position: relative;
+  container-type: size;
+  flex: 1;
+  margin-bottom: 2vh;
+  pointer-events: none;
+}
+
+.figura {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: auto;
+  max-width: none;
+  height: min(90%, 50vh);
+  height: calc(var(--alto, 1) * min(
+    94cqh,
+    min(53vh, 82vw) * var(--escala, 1),
+    96cqw * var(--proporcion, 1)
+  ));
+  transform: translate(var(--centro, -50%), var(--base, 0%));
+  filter: drop-shadow(0 10px 6px #09041488);
+}
+
+p {
+  margin: auto;
+  padding: 1rem;
+  background: #101222dd;
+}
+
+@media (orientation: portrait) {
+  .duelo { grid-template-columns: 1fr 10% 1fr; }
+  .escena { margin: 0 -4% 2vh; }
+
+}
+
+app-mano app-energia { margin: 0; align-self: center; }
+@media (max-width: 610px) and (orientation: portrait) {
+  .datos, .rival .datos { flex-direction: column; text-align: center; gap: 9px; }
+}
+.resultado {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 4px;
+  background: #0c0b18df;
+  border-top: 1px solid #e6bf77;
+  color: #ffe4af;
+  flex-wrap: wrap;
+}
+@media (max-height: 480px) {
+  main { padding-block: 4px; }
+  .datos { padding-block: 4px; }
+  .duelo { margin-top: 4px; }
+  .intencion { font-size: 11px; margin-top: 2px; }
+  app-mano app-energia { font-size: 45px; }
+}
+
+dialog {
+  width: min(360px, 90vw);
+  padding: clamp(16px, 4vh, 30px);
+  text-align: center;
+  background: #141626;
+  color: #fff1d2;
+  border: 1px solid #cfab69;
+  border-radius: 12px;
+  box-shadow: 0 16px 54px #05061399;
+}
+dialog::backdrop { background: #050619ac; }
+dialog h2 { font-size: clamp(26px, 5vh, 34px); }
+.premio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: clamp(10px, 3vh, 22px) 0;
+  padding: 12px;
+  background: #0c0e1b;
+  border-radius: 6px;
+  color: #ffda84;
+  font: 700 20px system-ui;
+}
+dialog button {
+  width: 100%;
+  padding: 11px;
+  background: #f3cb7c;
+  color: #291a0d;
+}
+dialog button:hover { background: #ffe2a5; }
+dialog button:focus-visible { outline: 2px solid white; outline-offset: 3px; }

@@ -1,4 +1,5 @@
 <ion-content [fullscreen]="true" class="page-content">
+  <app-mazo slot="fixed" [cartas]="partida.mazo" />
   <div class="page-bg">
     <div class="page-wrapper">
       <header class="page-header">
@@ -11,230 +12,282 @@
         </div>
       </header>
 
-      <!-- esta leyenda la pongo para que se entienda rapido que significa cada color del mapa -->
-      <div class="map-legend">
-        <div class="legend-item">
-          <span class="legend-dot enemigo"></span>
-          <span>Enemigo</span>
+      <!-- arriba: selector de acto y como va la partida -->
+      <div class="barra-superior">
+        <div class="act-switcher" role="group" aria-label="Selector de acto">
+          <button type="button" class="act-btn" [class.active]="acto === 1" [attr.aria-pressed]="acto === 1" (click)="cambiarActo(1)">
+            Acto 1
+          </button>
+          <button type="button" class="act-btn" [class.active]="acto === 2" [attr.aria-pressed]="acto === 2" (click)="cambiarActo(2)">
+            Acto 2
+          </button>
         </div>
-        <div class="legend-item">
-          <span class="legend-dot elite"></span>
-          <span>Elite</span>
-        </div>
-        <div class="legend-item">
-          <span class="legend-dot descanso"></span>
-          <span>Descanso</span>
-        </div>
-        <div class="legend-item">
-          <span class="legend-dot tienda"></span>
-          <span>Tienda</span>
-        </div>
-        <div class="legend-item">
-          <span class="legend-dot reliquia"></span>
-          <span>Reliquia</span>
-        </div>
-        <div class="legend-item">
-          <span class="legend-dot random"></span>
-          <span>Random</span>
-        </div>
-        <div class="legend-item">
-          <span class="legend-dot boss"></span>
-          <span>Boss</span>
+
+        <div class="map-status">
+          <div class="status-card">
+            <span class="status-label">Piso</span>
+            <strong class="status-value">{{ pisoActualTexto }}</strong>
+          </div>
+          <div class="status-card">
+            <span class="status-label">Estás en</span>
+            <strong class="status-value status-tipo" [attr.data-tipo]="nodoActual?.tipo">
+              <svg class="mini-icono" viewBox="-24 -24 48 48" aria-hidden="true">
+                <circle r="21" class="node-base" />
+                <use [attr.href]="'#ic-' + (nodoActual?.tipo ?? 'inicio')" class="node-icono" />
+              </svg>
+              {{ tipoActualNombre }}
+            </strong>
+          </div>
+          <div class="status-card status-card-wide">
+            <span class="status-label">Progreso · {{ progreso }}%</span>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" [style.--progreso]="progreso"></div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <p class="map-hint">Elige tu camino: pulsa uno de los nodos resaltados para avanzar.</p>
-
-      <div class="map-area" tabindex="0" role="region" aria-label="Recorrido de izquierda a derecha">
-        <!-- uso un svg porque me deja dibujar el mapa con lineas y nodos y se adapta bien a la pantalla -->
-        <svg
-          class="map-svg"
-          [attr.viewBox]="'0 0 ' + ancho + ' ' + alto"
-          xmlns="http://www.w3.org/2000/svg"
-          role="img"
-          aria-label="Mapa de ruta con nodos de enemigo, elite, descanso, tienda, reliquia y random"
-        >
-          <defs>
-            <!-- este filtro lo dejo preparado por si quiero darle brillo a algun elemento del mapa -->
-            <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-
-            <!-- este fondo con degradado lo uso para que el mapa tenga profundidad y no se vea plano -->
-            <radialGradient id="bgMap" cx="50%" cy="50%" r="70%">
-              <stop offset="0%" stop-color="#2a5a35" stop-opacity="0.55" />
-              <stop offset="100%" stop-color="#102417" stop-opacity="0.0" />
-            </radialGradient>
-          </defs>
-
-          <!-- este rectangulo pinta el fondo del svg -->
-          <rect x="0" y="0" [attr.width]="ancho" [attr.height]="alto" rx="18" fill="url(#bgMap)" />
-
-          <!-- aqui recorro las conexiones para dibujar las rutas entre los nodos -->
-          @for (conexion of conexiones; track conexion.from + '-' + conexion.to) {
-            @if (getNodo(conexion.from); as desde) {
-              @if (getNodo(conexion.to); as hasta) {
-                <line
-                  [attr.x1]="desde.x"
-                  [attr.y1]="desde.y"
-                  [attr.x2]="hasta.x"
-                  [attr.y2]="hasta.y"
-                  class="map-line"
-                  [class.disponible]="conexionDisponible(conexion)"
-                  [class.recorrida]="conexionRecorrida(conexion)"
-                />
-              }
-            }
-          }
-
-          <!-- aqui pinto cada nodo y segun su tipo le pongo su icono para identificarlo rapido -->
-          @for (nodo of nodos; track nodo.id) {
-            <g
-              class="map-node"
-              [class.enemigo]="nodo.tipo === 'enemigo'"
-              [class.descanso]="nodo.tipo === 'descanso'"
-              [class.elite]="nodo.tipo === 'elite'"
-              [class.tienda]="nodo.tipo === 'tienda'"
-              [class.reliquia]="nodo.tipo === 'reliquia'"
-              [class.random]="nodo.tipo === 'random'"
-              [class.boss]="nodo.tipo === 'boss'"
-              [class.disponible]="esDisponible(nodo.id)"
-              [class.actual]="esActual(nodo.id)"
-              [class.visitado]="esVisitado(nodo.id)"
-              (click)="seleccionarNodo(nodo)"
+      <div class="mapa-layout">
+        <div class="map-marco">
+          <!-- el mapa va dentro de una zona con scroll; al avanzar la vista sube sola hasta donde estas -->
+          <div #zonaMapa class="map-area">
+            <!-- uso un svg porque me deja dibujar el mapa con lineas y nodos y se adapta bien a la pantalla -->
+            <svg
+              class="map-svg"
+              [attr.viewBox]="'0 0 ' + ancho + ' ' + alto"
+              xmlns="http://www.w3.org/2000/svg"
+              role="group"
+              aria-label="Mapa del acto: se sube de abajo arriba, desde el inicio hasta el boss"
             >
-              <!-- este anillo extra se usa para resaltar las opciones que puede elegir el jugador -->
-              <circle
-                [attr.cx]="nodo.x"
-                [attr.cy]="nodo.y"
-                r="34"
-                class="node-choice-ring"
-              />
+              <defs>
+                <!-- fondo del bosque -->
+                <linearGradient id="mp-suelo" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" />
+                  <stop offset="14%" />
+                  <stop offset="55%" />
+                  <stop offset="100%" />
+                </linearGradient>
+                <radialGradient id="mp-luz" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" />
+                  <stop offset="100%" />
+                </radialGradient>
+                <radialGradient id="mp-aura-boss" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" />
+                  <stop offset="100%" />
+                </radialGradient>
+                <radialGradient id="mp-nodo" cx="50%" cy="35%" r="65%">
+                  <stop offset="0%" />
+                  <stop offset="100%" />
+                </radialGradient>
+                <pattern id="mp-grano" width="26" height="26" patternUnits="userSpaceOnUse">
+                  <circle cx="4" cy="6" r="1" />
+                  <circle cx="17" cy="19" r="1.3" />
+                </pattern>
 
-              <circle
-                [attr.cx]="nodo.x"
-                [attr.cy]="nodo.y"
-                r="28"
-                class="node-glow"
-              />
-              <circle
-                [attr.cx]="nodo.x"
-                [attr.cy]="nodo.y"
-                r="24"
-                class="node-circle"
-              />
-              <circle
-                [attr.cx]="nodo.x"
-                [attr.cy]="nodo.y"
-                r="18"
-                class="node-inner"
-              />
+                <!-- iconos de cada sala: se dibujan con el color del tipo (currentColor) -->
+                <g id="ic-enemigo">
+                  <path d="M-9.5 8 L-9.5 -1 C-9.5 -7.5 -5 -10.5 0 -10.5 C5 -10.5 9.5 -7.5 9.5 -1 L9.5 8 L6.3 5.5 L3.2 8.5 L0 5.5 L-3.2 8.5 L-6.3 5.5 Z" />
+                  <path class="hueco" d="M-6.5 -4.5 L-1.5 -2.2 L-2.6 0.8 L-6.5 -1.2 Z M6.5 -4.5 L1.5 -2.2 L2.6 0.8 L6.5 -1.2 Z" />
+                </g>
+                <g id="ic-elite">
+                  <path d="M-6 -5 L-12 -13 L-9 -2 Z M6 -5 L12 -13 L9 -2 Z" />
+                  <path d="M0 -8 C6 -8 9 -4 9 1 C9 4 7 6 5 7 L5 10 L-5 10 L-5 7 C-7 6 -9 4 -9 1 C-9 -4 -6 -8 0 -8 Z" />
+                  <circle cx="-3.5" cy="0" r="2.2" class="hueco" />
+                  <circle cx="3.5" cy="0" r="2.2" class="hueco" />
+                  <path d="M-2 10 V7.5 M2 10 V7.5" class="hueco-linea" />
+                </g>
+                <text id="ic-random" y="8">?</text>
+                <g id="ic-tienda">
+                  <path d="M-4 -3 C-4 -10 4 -10 4 -3" />
+                  <path d="M-8.5 -3 H8.5 L7 10 H-7 Z" />
+                  <circle cy="3.5" r="2.6" />
+                </g>
+                <g id="ic-descanso">
+                  <path d="M0 -11 C5 -6 7 -2 5 3 C4 6 2 7 0 7 C-3 7 -6 5 -6 1 C-6 -2 -4 -4 -3 -6 C-2 -3 -1 -2 0 -2 C1 -5 1 -8 0 -11 Z" />
+                  <path d="M-8 10 L8 5 M-8 5 L8 10" />
+                </g>
+                <g id="ic-reliquia">
+                  <path d="M-9 -1 V-3 C-9 -8 9 -8 9 -3 V-1 Z" />
+                  <rect x="-9" y="-1" width="18" height="10" rx="1.5" />
+                  <rect x="-2" y="-2.5" width="4" height="5" rx="1" />
+                </g>
+                <g id="ic-boss">
+                  <path d="M-12 -9 L-10 -18 L-5 -12 L0 -20 L5 -12 L10 -18 L12 -9 Z" />
+                  <path d="M0 -7 C8 -7 12 -2 12 4 C12 8 9 10 7 11 L7 15 L-7 15 L-7 11 C-9 10 -12 8 -12 4 C-12 -2 -8 -7 0 -7 Z" />
+                  <circle cx="-4.5" cy="3" r="3" class="hueco" />
+                  <circle cx="4.5" cy="3" r="3" class="hueco" />
+                  <path d="M-3 15 V11.5 M0 15 V11.5 M3 15 V11.5" class="hueco-linea" />
+                </g>
+                <g id="ic-inicio">
+                  <path d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z" />
+                  <circle r="2.5" class="hueco" />
+                </g>
 
-              <!-- si el nodo es enemigo dibujo una calavera simple para identificarlo -->
-              @if (nodo.tipo === 'enemigo') {
-                <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y - 2" r="7" class="icon-skull" />
-                <rect [attr.x]="nodo.x - 6" [attr.y]="nodo.y + 3" width="12" height="6" rx="2" class="icon-skull" />
-                <circle [attr.cx]="nodo.x - 2.5" [attr.cy]="nodo.y - 3" r="1.2" class="icon-eye" />
-                <circle [attr.cx]="nodo.x + 2.5" [attr.cy]="nodo.y - 3" r="1.2" class="icon-eye" />
+                <!-- adornos del bosque -->
+                <g id="dc-pino">
+                  <path d="M0 -22 L9 -6 H4 L12 6 H-12 L-4 -6 H-9 Z" class="dc-hoja" />
+                  <rect x="-2" y="6" width="4" height="5" class="dc-tronco" />
+                </g>
+                <g id="dc-arbusto">
+                  <circle cx="-6" cy="0" r="6" class="dc-hoja" />
+                  <circle cx="2" cy="-3" r="7" class="dc-hoja" />
+                  <circle cx="8" cy="1" r="5" class="dc-hoja" />
+                </g>
+                <path id="dc-roca" d="M-10 4 L-7 -4 L-1 -7 L7 -4 L10 4 Z" class="dc-roca" />
+                <path id="dc-hierba" d="M-6 3 L-4 -4 L-2 3 M-1 3 L1 -6 L3 3 M3 3 L6 -3 L7 3" class="dc-hierba" />
+              </defs>
+
+              <!-- suelo, textura y claros de luz -->
+              <rect x="0" y="0" [attr.width]="ancho" [attr.height]="alto" class="mp-suelo" />
+              <rect x="0" y="0" [attr.width]="ancho" [attr.height]="alto" class="mp-grano" />
+              <ellipse [attr.cx]="ancho * 0.3" [attr.cy]="alto * 0.7" rx="220" ry="260" class="mp-luz" />
+              <ellipse [attr.cx]="ancho * 0.75" [attr.cy]="alto * 0.35" rx="200" ry="240" class="mp-luz" />
+              <ellipse [attr.cx]="ancho / 2" [attr.cy]="margenY" rx="170" ry="120" class="mp-aura-boss" />
+
+              <!-- numeros de piso en el margen -->
+              <g class="filas" aria-hidden="true">
+                @for (fila of filasEtiquetas; track fila.numero) {
+                  <text x="30" [attr.y]="fila.y + 4" class="fila-numero" [class.fila-actual]="nodoActual?.filaJugable === fila.numero">
+                    {{ fila.numero }}
+                  </text>
+                }
+              </g>
+
+              <!-- adornos del bosque (detras de todo lo demas) -->
+              <g class="decoracion" aria-hidden="true">
+                @for (adorno of decoracion; track $index) {
+                  <use
+                    [attr.href]="'#dc-' + adorno.tipo"
+                    [attr.transform]="'translate(' + adorno.x + ' ' + adorno.y + ') scale(' + (adorno.giro ? -adorno.escala : adorno.escala) + ' ' + adorno.escala + ')'"
+                  />
+                }
+              </g>
+
+              <!-- caminos entre nodos -->
+              <g class="caminos" aria-hidden="true">
+                @for (conexion of conexiones; track conexion.from + '-' + conexion.to) {
+                  <path
+                    [attr.d]="getConexionPath(conexion)"
+                    class="map-line"
+                    [class.disponible]="conexionDisponible(conexion)"
+                    [class.recorrida]="conexionRecorrida(conexion)"
+                    [class.apagada]="conexionApagada(conexion)"
+                  />
+                }
+              </g>
+
+              <!-- nodos: cada uno con su icono; los que se pueden elegir se pueden pulsar o usar con el teclado -->
+              <g class="nodos">
+                @for (nodo of nodos; track nodo.id) {
+                  <g
+                    class="map-node"
+                    [attr.data-tipo]="nodo.tipo"
+                    [attr.transform]="'translate(' + nodo.x + ' ' + nodo.y + ')'"
+                    [class.disponible]="esDisponible(nodo.id)"
+                    [class.actual]="esActual(nodo.id)"
+                    [class.visitado]="esVisitado(nodo.id)"
+                    [class.apagado]="!esAlcanzable(nodo.id)"
+                    [attr.tabindex]="esDisponible(nodo.id) ? 0 : null"
+                    [attr.role]="esDisponible(nodo.id) ? 'button' : 'img'"
+                    [attr.aria-label]="getTipoNombre(nodo.tipo) + (nodo.filaJugable ? ', piso ' + nodo.filaJugable : '') + (esDisponible(nodo.id) ? ', disponible' : '')"
+                    (click)="seleccionarNodo(nodo)"
+                    (keydown.enter)="teclaNodo($event, nodo)"
+                    (keydown.space)="teclaNodo($event, nodo)"
+                    (mouseenter)="nodoHover = nodo"
+                    (mouseleave)="nodoHover = null"
+                    (focus)="nodoHover = nodo"
+                    (blur)="nodoHover = null"
+                  >
+                    @if (nodo.tipo === 'boss') {
+                      <circle r="56" class="mp-aura-boss" />
+                    }
+                    @if (esActual(nodo.id)) {
+                      <circle [attr.r]="nodo.tipo === 'boss' ? 46 : 31" class="halo-actual" />
+                    }
+                    @if (esDisponible(nodo.id)) {
+                      <circle [attr.r]="nodo.tipo === 'boss' ? 45 : 29" class="anillo-opcion" />
+                    }
+                    <g class="node-cuerpo">
+                      <circle [attr.r]="nodo.tipo === 'boss' ? 36 : 21" class="node-base" />
+                      <use [attr.href]="'#ic-' + nodo.tipo" class="node-icono" />
+                    </g>
+                    <!-- marca de sala ya visitada -->
+                    @if (esVisitado(nodo.id) && !esActual(nodo.id) && nodo.tipo !== 'inicio') {
+                      <g class="sello">
+                        <circle r="7" />
+                        <path d="M-3.2 0 L-0.8 2.4 L3.4 -2.4" />
+                      </g>
+                    }
+                  </g>
+                }
+              </g>
+
+              <!-- etiquetas de inicio y final -->
+              <text [attr.x]="ancho / 2" [attr.y]="margenY - 54" class="map-label boss-label">BOSS · {{ nombreActo }}</text>
+              <text [attr.x]="ancho / 2" [attr.y]="alto - margenY + 52" class="map-label">NEOW</text>
+
+              <!-- marcador de donde esta el jugador -->
+              @if (nodoActual; as actual) {
+                <g class="marcador" aria-hidden="true" [attr.transform]="'translate(' + actual.x + ' ' + (actual.y - (actual.tipo === 'boss' ? 38 : 24)) + ')'">
+                  <g class="marcador-bote">
+                    <path class="pin" d="M0 0 C-7 -8 -10 -13 -10 -18 A10 10 0 1 1 10 -18 C10 -13 7 -8 0 0 Z" />
+                    <circle cy="-18" r="4" class="pin-centro" />
+                  </g>
+                </g>
               }
 
-              <!-- si el nodo es elite dibujo una calavera con pinchos para que parezca mas fuerte que un enemigo normal -->
-              @if (nodo.tipo === 'elite') {
-                <path
-                  [attr.d]="'M ' + (nodo.x - 8) + ' ' + (nodo.y - 4) + ' L ' + (nodo.x - 11) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x - 4) + ' ' + (nodo.y - 8) + ' Z'"
-                  class="icon-elite-horn"
-                />
-                <path
-                  [attr.d]="'M ' + (nodo.x + 8) + ' ' + (nodo.y - 4) + ' L ' + (nodo.x + 11) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x + 4) + ' ' + (nodo.y - 8) + ' Z'"
-                  class="icon-elite-horn"
-                />
-                <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y - 1" r="8" class="icon-elite-skull" />
-                <rect [attr.x]="nodo.x - 6" [attr.y]="nodo.y + 4" width="12" height="6" rx="2" class="icon-elite-skull" />
-                <circle [attr.cx]="nodo.x - 2.5" [attr.cy]="nodo.y - 2" r="1.5" class="icon-elite-eye" />
-                <circle [attr.cx]="nodo.x + 2.5" [attr.cy]="nodo.y - 2" r="1.5" class="icon-elite-eye" />
+              <!-- cartel con el nombre del nodo que tiene el raton o el foco -->
+              @if (nodoHover; as hover) {
+                <g
+                  class="cartel"
+                  aria-hidden="true"
+                  [attr.data-tipo]="hover.tipo"
+                  [attr.transform]="'translate(' + carteX + ' ' + (hover.piso >= totalPisos - 2 ? hover.y + (hover.tipo === 'boss' ? 66 : 50) : hover.y - 52) + ')'"
+                >
+                  <rect x="-92" y="-21" width="184" height="42" rx="9" class="cartel-fondo" />
+                  <text y="-3" class="cartel-titulo">{{ getTipoNombre(hover.tipo) }}{{ hover.filaJugable ? ' · piso ' + hover.filaJugable : '' }}</text>
+                  <text y="13" class="cartel-texto">{{ getDescripcion(hover.tipo) }}</text>
+                </g>
               }
+            </svg>
+          </div>
+          <div class="sombra sombra-arriba" aria-hidden="true"></div>
+          <div class="sombra sombra-abajo" aria-hidden="true"></div>
+        </div>
 
-              <!-- si el nodo es descanso dibujo una hoguera para que se note que es una zona segura -->
-              @if (nodo.tipo === 'descanso') {
-                <path
-                  [attr.d]="'M ' + nodo.x + ' ' + (nodo.y - 10) + ' C ' + (nodo.x + 8) + ' ' + (nodo.y - 2) + ', ' + (nodo.x + 6) + ' ' + (nodo.y + 5) + ', ' + nodo.x + ' ' + (nodo.y + 8) + ' C ' + (nodo.x - 6) + ' ' + (nodo.y + 5) + ', ' + (nodo.x - 8) + ' ' + (nodo.y - 2) + ', ' + nodo.x + ' ' + (nodo.y - 10) + ' Z'"
-                  class="icon-fire"
-                />
-                <path
-                  [attr.d]="'M ' + nodo.x + ' ' + (nodo.y - 4) + ' C ' + (nodo.x + 4) + ' ' + (nodo.y) + ', ' + (nodo.x + 3) + ' ' + (nodo.y + 4) + ', ' + nodo.x + ' ' + (nodo.y + 7) + ' C ' + (nodo.x - 3) + ' ' + (nodo.y + 4) + ', ' + (nodo.x - 4) + ' ' + (nodo.y) + ', ' + nodo.x + ' ' + (nodo.y - 4) + ' Z'"
-                  class="icon-fire-inner"
-                />
-                <line [attr.x1]="nodo.x - 10" [attr.y1]="nodo.y + 10" [attr.x2]="nodo.x + 10" [attr.y2]="nodo.y + 10" class="icon-wood" />
-                <line [attr.x1]="nodo.x - 8" [attr.y1]="nodo.y + 13" [attr.x2]="nodo.x + 8" [attr.y2]="nodo.y + 7" class="icon-wood" />
-              }
+        <aside class="panel-lateral">
+          <p class="map-hint" aria-live="polite">
+            @if (disponibles.size) {
+              Elige tu camino:
+              <strong>{{ opcionesTexto }}</strong>
+            } @else if (nodoActual?.tipo === 'boss') {
+              ¡Has llegado al boss del {{ nombreActo }}!
+            }
+          </p>
 
-              <!-- si el nodo es tienda dibujo una bolsa para indicar que aqui se puede comprar -->
-              @if (nodo.tipo === 'tienda') {
-                <path
-                  [attr.d]="'M ' + (nodo.x - 4) + ' ' + (nodo.y - 2) + ' C ' + (nodo.x - 4) + ' ' + (nodo.y - 9) + ', ' + (nodo.x + 4) + ' ' + (nodo.y - 9) + ', ' + (nodo.x + 4) + ' ' + (nodo.y - 2)"
-                  class="icon-shop-handle"
-                />
-                <path
-                  [attr.d]="'M ' + (nodo.x - 8) + ' ' + (nodo.y - 2) + ' L ' + (nodo.x - 6) + ' ' + (nodo.y + 9) + ' L ' + (nodo.x + 6) + ' ' + (nodo.y + 9) + ' L ' + (nodo.x + 8) + ' ' + (nodo.y - 2) + ' Z'"
-                  class="icon-shop"
-                />
-                <line [attr.x1]="nodo.x - 6.5" [attr.y1]="nodo.y - 2" [attr.x2]="nodo.x + 6.5" [attr.y2]="nodo.y - 2" class="icon-shop-top" />
-              }
-
-              <!-- si el nodo es reliquia dibujo un cofre para representar el premio -->
-              @if (nodo.tipo === 'reliquia') {
-                <path
-                  [attr.d]="'M ' + (nodo.x - 9) + ' ' + (nodo.y - 1) + ' L ' + (nodo.x - 6) + ' ' + (nodo.y - 8) + ' L ' + (nodo.x + 6) + ' ' + (nodo.y - 8) + ' L ' + (nodo.x + 9) + ' ' + (nodo.y - 1) + ' Z'"
-                  class="icon-relic-lid"
-                />
-                <rect [attr.x]="nodo.x - 9" [attr.y]="nodo.y - 1" width="18" height="10" rx="2" class="icon-relic" />
-                <rect [attr.x]="nodo.x - 2" [attr.y]="nodo.y + 1" width="4" height="4" rx="1" class="icon-relic-lock" />
-              }
-
-              <!-- si el nodo es random dibujo una interrogacion para que se note que es sorpresa -->
-              @if (nodo.tipo === 'random') {
-                <text [attr.x]="nodo.x" [attr.y]="nodo.y + 7" class="icon-random">?</text>
-              }
-
-              <!-- si el nodo es boss dibujo una calavera mas grande para marcar el jefe final -->
-              @if (nodo.tipo === 'boss') {
-                <path
-                  [attr.d]="'M ' + (nodo.x - 10) + ' ' + (nodo.y - 2) + ' L ' + (nodo.x - 14) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x - 6) + ' ' + (nodo.y - 7) + ' Z'"
-                  class="icon-boss-horn"
-                />
-                <path
-                  [attr.d]="'M ' + (nodo.x + 10) + ' ' + (nodo.y - 2) + ' L ' + (nodo.x + 14) + ' ' + (nodo.y - 10) + ' L ' + (nodo.x + 6) + ' ' + (nodo.y - 7) + ' Z'"
-                  class="icon-boss-horn"
-                />
-                <circle [attr.cx]="nodo.x" [attr.cy]="nodo.y - 1" r="9" class="icon-boss-skull" />
-                <rect [attr.x]="nodo.x - 7" [attr.y]="nodo.y + 5" width="14" height="7" rx="2" class="icon-boss-skull" />
-                <circle [attr.cx]="nodo.x - 3" [attr.cy]="nodo.y - 2" r="1.8" class="icon-boss-eye" />
-                <circle [attr.cx]="nodo.x + 3" [attr.cy]="nodo.y - 2" r="1.8" class="icon-boss-eye" />
-                <line [attr.x1]="nodo.x - 2" [attr.y1]="nodo.y + 6" [attr.x2]="nodo.x - 2" [attr.y2]="nodo.y + 11" class="icon-boss-tooth" />
-                <line [attr.x1]="nodo.x + 2" [attr.y1]="nodo.y + 6" [attr.x2]="nodo.x + 2" [attr.y2]="nodo.y + 11" class="icon-boss-tooth" />
-              }
-            </g>
+          @if (encuentro && encuentro.combate?.vidaRival !== 0) {
+            <a class="act-btn" routerLink="/batalla">Retomar batalla</a>
           }
 
-          <!-- estas etiquetas las pongo para marcar el inicio y el final del recorrido -->
-          <text [attr.x]="margenX" [attr.y]="alto / 2 + 52" class="map-label">INICIO</text>
-          <text [attr.x]="ancho - margenX" [attr.y]="alto / 2 + 52" class="map-label">CIMA</text>
-        </svg>
+          <h2 class="panel-titulo">Leyenda</h2>
+          <ul class="map-legend">
+            @for (item of leyenda; track item.tipo) {
+              <li class="legend-item" [attr.data-tipo]="item.tipo">
+                <svg class="legend-icono" viewBox="-24 -24 48 48" aria-hidden="true">
+                  <circle r="21" class="node-base" />
+                  <use [attr.href]="'#ic-' + item.tipo" class="node-icono" />
+                </svg>
+                <span>{{ item.nombre }}</span>
+              </li>
+            }
+          </ul>
+        </aside>
       </div>
 
       <div class="actions-row">
-        <a class="back-btn" routerLink="/elegir-personaje">
-          <span class="btn-marker">◀</span>
-          <span>VOLVER</span>
-        </a>
-        <!-- este boton me sirve para generar otro mapa y probar que la aleatoriedad funciona -->
-        <button class="next-btn" type="button" (click)="generarMapa()">
-          <span>GENERAR MAPA</span>
-          <span class="btn-marker">↻</span>
+        <button type="button" class="back-btn" (click)="salir()">
+          <span class="btn-marker" aria-hidden="true">◀</span>
+          <span>SALIR</span>
         </button>
       </div>
     </div>

@@ -1,0 +1,27 @@
+@let c = combate();
+<div class="lado izquierdo">
+  <ng-content />
+  <app-mazo class="pila" etiqueta="Robo" titulo="Pila de robo" [cartas]="robo" />
+</div>
+<div class="mano" role="group" aria-label="Cartas en mano">
+  @for (id of c.mano; track id) {
+    @let carta = mazo()[id];
+    @let distancia = $index - (c.mano.length - 1) / 2;
+    <button class="carta" type="button" [class.defensa]="carta.tipo === 'Defensa'"
+            [style.--giro]="distancia" [style.--caida]="distancia * distancia"
+            [disabled]="carta.energia > c.energia" (click)="jugar.emit(id)"
+            [attr.aria-label]="carta.nombre + ', ' + carta.tipo + ' ' + (carta.ataque || carta.defensa) + ', coste ' + carta.energia">
+      <span class="nombre">{{ carta.nombre }}</span>
+      <img [src]="carta.imagen" alt="" draggable="false" />
+      <span class="efecto">{{ carta.tipo }} <b>{{ carta.ataque || carta.defensa }}</b></span>
+      <app-coste [valor]="carta.energia" />
+    </button>
+  }
+</div>
+<div class="lado derecho">
+  <button type="button" class="fin" (click)="terminar.emit()">
+    <small>Turno {{ c.turno }}</small>
+    Terminar turno
+  </button>
+  <app-mazo class="pila" etiqueta="Descarte" titulo="Descarte" [cartas]="descarte" />
+</div>
