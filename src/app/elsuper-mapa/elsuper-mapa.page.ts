@@ -24,6 +24,7 @@ export class ElsuperMapaPage {
   // adornos del bosque y numeros de piso que pinto de fondo
   decoracion: Decoracion[] = [];
   filasEtiquetas: { numero: number; y: number }[] = [];
+  cofresAbiertos: Record<string, string> = {};
   // nodos a los que todavia se puede llegar desde donde esta el jugador (el resto se apagan)
   alcanzables = new Set<string>();
   // nodo que tiene el raton o el foco encima, para enseñar su nombre
@@ -126,6 +127,7 @@ export class ElsuperMapaPage {
   }
 
   guardarEstadoActo(acto: 1 | 2) {
+    const actual = this.partidas.cargar().actos[acto];
     this.partidas.guardar(acto, {
       pisos: this.pisos,
       conexiones: this.conexiones,
@@ -133,6 +135,7 @@ export class ElsuperMapaPage {
       visitados: Array.from(this.visitados),
       encuentro: this.encuentro,
       decoracion: this.decoracion,
+      cofresAbiertos: { ...(actual?.cofresAbiertos ?? {}), ...this.cofresAbiertos },
     });
   }
 
@@ -143,7 +146,8 @@ export class ElsuperMapaPage {
     this.nodoActualId = estado.nodoActualId;
     this.visitados = new Set(estado.visitados);
     this.encuentro = estado.encuentro;
-    this.decoracion = estado.decoracion;
+    this.decoracion = estado.decoracion ?? [];
+    this.cofresAbiertos = estado.cofresAbiertos ?? {};
     this.calcularFilasEtiquetas();
     this.actualizarDisponibles();
   }
@@ -151,6 +155,7 @@ export class ElsuperMapaPage {
   generarMapa() {
     // limpio todo antes de crear un mapa nuevo para no mezclar nodos viejos con los nuevos
     this.encuentro = undefined;
+    this.cofresAbiertos = {};
     this.pisos = [];
     this.nodos = [];
     this.conexiones = [];
@@ -500,6 +505,11 @@ export class ElsuperMapaPage {
       void this.router.navigateByUrl('/batalla');
       return;
     }
+    if (nodo.tipo === 'reliquia') {
+      this.nodoHover = null;
+      void this.router.navigateByUrl('/cofre');
+      return;
+    }
     // llevo la vista hacia arriba, a donde esta ahora el jugador
     this.centrarEnActual(true);
   }
@@ -602,6 +612,11 @@ export class ElsuperMapaPage {
   }
 
   ionViewDidEnter() {
+    const estado = this.partidas.cargar().actos[this.acto];
+    if (estado) {
+      this.cofresAbiertos = { ...(estado.cofresAbiertos ?? {}), ...this.cofresAbiertos };
+      this.encuentro = estado.encuentro;
+    }
     this.centrarEnActual(false);
   }
 
@@ -695,6 +710,15 @@ export class ElsuperMapaPage {
 
   get tipoActualNombre(): string {
     return this.getTipoNombre(this.nodoActual?.tipo);
+  }
+
+  get cofrePendiente(): boolean {
+    const nodo = this.nodoActual;
+    return !!nodo && nodo.tipo === 'reliquia' && !this.partidas.cofreAbierto(this.acto, nodo.id);
+  }
+
+  abrirCofreActual() {
+    void this.router.navigateByUrl('/cofre');
   }
 
   getTipoNombre(tipo?: TipoNodo): string {

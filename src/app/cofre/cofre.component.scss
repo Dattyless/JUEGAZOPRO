@@ -1,0 +1,231 @@
+:host {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  font-family: Georgia, serif;
+  color: #fff3da;
+}
+
+.cofre {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  padding: 18px 20px;
+  border: 1px solid #d5b16a;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at top, #3a2a1a, #141018);
+  color: inherit;
+  cursor: pointer;
+  min-width: min(300px, 100%);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.cofre:hover:not(.abierto):not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px #00000066;
+}
+
+.cofre.abierto {
+  cursor: default;
+}
+
+.cofre:disabled {
+  opacity: 1;
+}
+
+.marco {
+  position: relative;
+  width: 160px;
+  height: 132px;
+}
+
+.tapa {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 58px;
+  border: 2px solid #e7c98a;
+  border-bottom: 0;
+  border-radius: 18px 18px 4px 4px;
+  background: linear-gradient(180deg, #8a5a2b, #5a3318);
+  transform-origin: bottom center;
+  transition: transform 0.35s ease;
+  box-shadow: inset 0 10px 0 #b97a44;
+  z-index: 2;
+}
+
+.cofre.abierto .tapa {
+  transform: perspective(300px) rotateX(-55deg) translateY(-10px);
+}
+
+.cuerpo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78px;
+  border: 2px solid #e7c98a;
+  border-radius: 8px 8px 14px 14px;
+  background: linear-gradient(180deg, #6f4320, #3f2312);
+  box-shadow: inset 0 -10px 0 #2e180d, inset 0 10px 0 #8a5a2b;
+}
+
+.cuerpo::before,
+.cuerpo::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -2px;
+  width: 14px;
+  background: #d5b16a;
+  border-radius: 6px;
+}
+
+.cuerpo::before { left: 20px; }
+.cuerpo::after { right: 20px; }
+
+.cerradura {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 26px;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffe7a6, #c9973e);
+  border: 2px solid #7a5520;
+  z-index: 2;
+}
+
+.cerradura::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 6px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: #5a3318;
+}
+
+.cierre {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 34px;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 0 0 8px 8px;
+  background: #c9973e;
+  border: 2px solid #7a5520;
+  border-top: 0;
+}
+
+.destello {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 120px;
+  height: 70px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, #ffe9a8cc 0%, #ffcc6600 70%);
+  filter: blur(2px);
+  animation: pulso 0.35s linear infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes pulso {
+  from { opacity: 0.35; transform: translateX(-50%) scaleY(0.7); }
+  to { opacity: 1; transform: translateX(-50%) scaleY(1.1); }
+}
+
+.texto {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+
+.texto strong {
+  font-size: 1.35rem;
+  letter-spacing: 0.3px;
+}
+
+.texto span {
+  color: #dfc394;
+  font: 0.95rem system-ui;
+}
+
+.recompensa {
+  width: min(420px, 100%);
+  padding: 14px 16px;
+  border: 1px solid #d5b16a88;
+  border-radius: 12px;
+  background: #101222f2;
+  text-align: center;
+}
+
+.etiqueta {
+  margin: 0 0 10px;
+  color: #dfc394;
+  font: 700 0.8rem system-ui;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.reliquia {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #8f8f8f;
+  background: linear-gradient(180deg, #2a2d3d, #171926);
+  box-shadow: 0 0 0 1px #ffffff10 inset;
+}
+
+.reliquia[data-rareza='common'] { border-color: #9aa0a6; }
+.reliquia[data-rareza='rare'] { border-color: #6bb7ff; box-shadow: 0 0 18px #6bb7ff22; }
+.reliquia[data-rareza='epic'] { border-color: #c58bff; box-shadow: 0 0 18px #c58bff22; }
+.reliquia[data-rareza='legendary'] { border-color: #ffcc66; box-shadow: 0 0 18px #ffcc6630; }
+
+.reliquia.ruleta {
+  animation: parpadeo 0.12s linear infinite alternate;
+}
+
+@keyframes parpadeo {
+  from { filter: brightness(0.9); }
+  to { filter: brightness(1.15); }
+}
+
+.rareza {
+  margin: 0 0 6px;
+  color: #dfc394;
+  font: 700 0.72rem system-ui;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+
+.reliquia h3 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: #fff3da;
+}
+
+.descripcion {
+  margin: 10px 0 0;
+  color: #f3e7cf;
+  font: 0.95rem/1.4 system-ui;
+}
+
+.pasiva {
+  margin: 10px 0 0;
+  color: #9fd6a5;
+  font: 700 0.76rem system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.vacio {
+  margin: 0;
+  color: #fff3da;
+  font: 1rem system-ui;
+}

@@ -1,0 +1,56 @@
+<button
+  class="cofre"
+  type="button"
+  [class.abierto]="abierto()"
+  [class.girando]="girando()"
+  [disabled]="girando() || !!obtenida()"
+  [attr.aria-expanded]="abierto()"
+  [attr.aria-label]="titulo()"
+  (click)="abrir()"
+>
+  <div class="marco">
+    <div class="tapa">
+      <span class="cerradura" aria-hidden="true"></span>
+    </div>
+    <div class="cuerpo">
+      <span class="cierre" aria-hidden="true"></span>
+    </div>
+    @if (girando()) {
+      <div class="destello" aria-hidden="true"></div>
+    }
+  </div>
+
+  <div class="texto">
+    <strong>{{ titulo() }}</strong>
+    <span>
+      @if (girando()) {
+        Buscando reliquia...
+      } @else if (obtenida()) {
+        Reliquia obtenida
+      } @else {
+        {{ descripcion() }}
+      }
+    </span>
+  </div>
+</button>
+
+@if (abierto()) {
+  <div class="recompensa" aria-live="polite">
+    <p class="etiqueta">
+      @if (girando()) { La caja misteriosa está eligiendo } @else { Has encontrado }
+    </p>
+
+    @if (actual(); as reliquia) {
+      <article class="reliquia" [class.ruleta]="girando()" [attr.data-rareza]="reliquia.rarity">
+        <p class="rareza">{{ nombreRareza(reliquia.rarity) }}</p>
+        <h3>{{ reliquia.name }}</h3>
+        @if (!girando()) {
+          <p class="descripcion">{{ reliquia.description }}</p>
+          <p class="pasiva">Pasiva equipada al personaje para esta partida</p>
+        }
+      </article>
+    } @else {
+      <p class="vacio">El cofre está vacío.</p>
+    }
+  </div>
+}

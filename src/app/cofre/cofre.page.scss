@@ -1,0 +1,479 @@
+:host {
+  display: block;
+  color: #fff4dc;
+  font-family: Georgia, serif;
+}
+
+.pantalla-cofre {
+  --background: #0a0812;
+}
+
+.escena {
+  position: relative;
+  min-height: 100%;
+  padding: 28px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 45%, #6a4a1a55 0%, transparent 70%),
+    radial-gradient(ellipse 50% 80% at 50% 110%, #1a1035 0%, transparent 60%),
+    linear-gradient(180deg, #0a0812 0%, #140f22 45%, #0a0812 100%);
+}
+
+.fondo {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(circle at 50% 45%, #00000000 0, #00000000 24px, #ffffff03 25px, #00000000 26px);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.haz {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  width: 220px;
+  height: 75%;
+  transform: translateX(-50%) perspective(300px) rotateX(8deg);
+  transform-origin: top center;
+  background: linear-gradient(180deg, #ffe8a822 0%, #ffcc550a 35%, transparent 100%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.haz-b {
+  width: 520px;
+  opacity: 0.35;
+  filter: blur(24px);
+}
+
+.particulas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.particula {
+  position: absolute;
+  left: calc((var(--i) * 7%) + 2%);
+  bottom: -20px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffd36a;
+  box-shadow: 0 0 10px #ffd36a;
+  opacity: 0;
+  animation: subir 5s linear infinite;
+  animation-delay: calc(var(--i) * -0.35s);
+}
+
+.particula:nth-child(3n) { width: 3px; height: 3px; background: #caa7ff; box-shadow: 0 0 10px #caa7ff; }
+.particula:nth-child(4n) { left: calc((var(--i) * 6.2%) + 5%); animation-duration: 6.5s; }
+
+@keyframes subir {
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  15% { opacity: 0.8; }
+  100% { transform: translateY(-105vh) scale(1); opacity: 0; }
+}
+
+.cabecera {
+  position: relative;
+  text-align: center;
+  margin: 10px 0 18px;
+  z-index: 2;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #dfc394;
+  font: 700 0.78rem system-ui;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.cabecera h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: 2px;
+  color: #ffe8b8;
+  text-shadow: 0 0 30px #ffbf4a55, 0 4px 18px #000;
+}
+
+.sub {
+  margin: 10px 0 0;
+  color: #d8c8ab;
+  font: 1rem system-ui;
+}
+
+.zona-cofre {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 10px 0 8px;
+  z-index: 2;
+}
+
+.aura {
+  position: absolute;
+  top: 30px;
+  width: min(340px, 80vw);
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #ffcc6644 0%, #a46bff18 35%, transparent 70%);
+  filter: blur(10px);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.escena[data-fase='girando'] .aura {
+  animation: auraPulse 0.35s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at center, #ffe08a66 0%, #ff9a3c22 35%, transparent 70%);
+}
+
+.escena[data-fase='revelado'] .aura {
+  transform: scale(1.25);
+  background: radial-gradient(ellipse at center, #ffe8a866 0%, #ffcc4422 35%, transparent 72%);
+}
+
+@keyframes auraPulse {
+  from { transform: scale(0.95); opacity: 0.7; }
+  to { transform: scale(1.15); opacity: 1; }
+}
+
+.caja {
+  position: relative;
+  width: min(280px, 78vw);
+  height: 220px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  margin-top: 20px;
+  filter: drop-shadow(0 18px 28px #00000088);
+  transition: transform 0.2s ease;
+}
+
+.caja:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.01);
+}
+
+.caja:disabled { cursor: default; }
+
+.caja-tapa {
+  position: absolute;
+  top: 10px;
+  left: 28px;
+  right: 28px;
+  height: 86px;
+  transform-origin: bottom center;
+  transition: transform 0.45s cubic-bezier(.2,.8,.2,1);
+  z-index: 3;
+}
+
+.caja.abierta .caja-tapa {
+  transform: perspective(500px) rotateX(-62deg) translateY(-14px);
+}
+
+.tapa-frente {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px 26px 6px 6px;
+  border: 3px solid #f0cf7a;
+  border-bottom: 0;
+  background:
+    linear-gradient(180deg, #b87a3a 0%, #7a4a22 45%, #5a3218 100%);
+  box-shadow: inset 0 14px 0 #d89a58, inset 0 -10px 18px #00000033;
+}
+
+.caja-cuerpo {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  height: 124px;
+  border-radius: 10px 10px 20px 20px;
+  border: 3px solid #f0cf7a;
+  background:
+    linear-gradient(180deg, #7a4a22 0%, #5c3318 30%, #3e2110 100%);
+  box-shadow: inset 0 12px 0 #9a6235, inset 0 -18px 0 #2a150c;
+  z-index: 2;
+}
+
+.marco-oro {
+  position: absolute;
+  top: -8px;
+  bottom: -4px;
+  width: 22px;
+  background: linear-gradient(180deg, #ffe7a0, #c9963a 50%, #9a6722 100%);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px #7a531e;
+}
+
+.marco-oro-izq { left: 34px; }
+.marco-oro-der { right: 34px; }
+
+.cerradura {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  width: 42px;
+  height: 42px;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fff0b8, #d9a84a 60%, #b07a2a 100%);
+  border: 3px solid #7a531e;
+  box-shadow: 0 4px 10px #00000055;
+  z-index: 4;
+}
+
+.cerradura::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%);
+  border: 3px solid #5a3512;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+
+.cerradura::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 7px;
+  height: 12px;
+  transform: translateX(-50%);
+  background: #5a3512;
+  border-radius: 3px;
+}
+
+.placa {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  width: 54px;
+  height: 28px;
+  transform: translateX(-50%);
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, #e6bf63, #b98532);
+  border: 3px solid #7a531e;
+  border-top: 0;
+}
+
+.resplandor-interior {
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  width: 160px;
+  height: 70px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, #fff2b8dd 0%, #ffbe3a88 25%, #ff8a0000 70%);
+  filter: blur(4px);
+  opacity: 0;
+  z-index: 1;
+  transition: opacity 0.3s ease;
+}
+
+.caja.abierta .resplandor-interior {
+  opacity: 1;
+}
+
+.caja.girando .resplandor-interior {
+  animation: resplandor 0.18s linear infinite alternate;
+}
+
+@keyframes resplandor {
+  from { opacity: 0.55; transform: translateX(-50%) scaleY(0.7); filter: blur(4px) hue-rotate(0deg); }
+  to { opacity: 1; transform: translateX(-50%) scaleY(1.2); filter: blur(8px) hue-rotate(18deg); }
+}
+
+.ruleta {
+  width: min(560px, 92vw);
+  margin-top: 18px;
+  text-align: center;
+}
+
+.ruleta-etiqueta {
+  margin: 0 0 10px;
+  color: #e7d2a8;
+  font: 700 0.82rem system-ui;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.visor {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 10px;
+  border: 2px solid #8a7652;
+  background: linear-gradient(180deg, #1a1626f2, #0d0b14f5);
+  box-shadow: 0 0 0 1px #ffd36a22, 0 16px 30px #00000055;
+  overflow: hidden;
+}
+
+.visor::before,
+.visor::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.visor::before { left: 0; background: linear-gradient(90deg, #0d0b14, transparent); }
+.visor::after { right: 0; background: linear-gradient(270deg, #0d0b14, transparent); }
+
+.visor[data-rareza='rare'] { border-color: #5daeff; box-shadow: 0 0 25px #5daeff22, 0 16px 30px #00000055; }
+.visor[data-rareza='epic'] { border-color: #bf7dff; box-shadow: 0 0 25px #bf7dff22, 0 16px 30px #00000055; }
+.visor[data-rareza='legendary'] { border-color: #ffcc5a; box-shadow: 0 0 30px #ffcc5a33, 0 16px 30px #00000055; }
+
+.ruleta.activa .visor {
+  animation: sacudida 0.09s linear infinite;
+}
+
+@keyframes sacudida {
+  0% { transform: translateX(-1px); }
+  50% { transform: translateX(1px); }
+  100% { transform: translateX(0); }
+}
+
+.ruleta.activa .visor-nombre {
+  filter: blur(0.6px);
+  opacity: 0.92;
+}
+
+.visor-rareza {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #dfc394;
+  font: 700 0.72rem system-ui;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.visor-nombre {
+  margin: 0;
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  color: #fff4dc;
+  text-shadow: 0 2px 10px #000;
+  min-height: 1.2em;
+}
+
+.ruleta.revelada .visor {
+  transform: scale(1.02);
+  transition: transform 0.2s ease;
+}
+
+.resultado {
+  width: min(620px, 94vw);
+  margin-top: 18px;
+  text-align: center;
+  opacity: 0.35;
+  transform: translateY(8px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  z-index: 2;
+}
+
+.resultado.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tarjeta {
+  padding: 20px 18px;
+  border-radius: 14px;
+  border: 1px solid #8a7652;
+  background: linear-gradient(180deg, #2a2238ee, #14111df5);
+  box-shadow: 0 10px 30px #00000055;
+}
+
+.tarjeta[data-rareza='rare'] { border-color: #5daeff; }
+.tarjeta[data-rareza='epic'] { border-color: #bf7dff; }
+.tarjeta[data-rareza='legendary'] { border-color: #ffcc5a; box-shadow: 0 0 30px #ffcc5a22, 0 10px 30px #00000055; }
+
+.tarjeta-etiqueta {
+  margin: 0;
+  color: #9fd6a5;
+  font: 700 0.76rem system-ui;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.tarjeta h2 {
+  margin: 8px 0 4px;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  color: #fff4dc;
+}
+
+.tarjeta-rareza {
+  margin: 0;
+  color: #dfc394;
+  font: 700 0.8rem system-ui;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.tarjeta-desc {
+  margin: 14px auto 0;
+  max-width: 40ch;
+  color: #efe2c8;
+  font: 1rem/1.5 system-ui;
+}
+
+.tarjeta-nota {
+  margin: 14px 0 0;
+  color: #b9d7bc;
+  font: 0.88rem system-ui;
+}
+
+.acciones {
+  margin-top: 18px;
+  min-height: 52px;
+}
+
+.pista {
+  margin: 0 0 12px;
+  color: #d8c8ab;
+  font: 1rem system-ui;
+}
+
+.btn-volver,
+.btn-secundario {
+  padding: 14px 28px;
+  border-radius: 10px;
+  border: 1px solid #e7c98a;
+  background: linear-gradient(180deg, #5a3a1e, #2f1c10);
+  color: #ffe8b8;
+  font: 700 1rem system-ui;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px #00000044;
+}
+
+.btn-secundario {
+  background: transparent;
+  border-color: #8a7652;
+  color: #d8c8ab;
+  box-shadow: none;
+}
+
+.btn-volver:hover,
+.btn-secundario:hover {
+  filter: brightness(1.1);
+}
+
+@media (max-width: 600px) {
+  .caja { width: 240px; height: 200px; }
+  .caja-tapa { left: 24px; right: 24px; height: 78px; }
+  .caja-cuerpo { height: 112px; }
+}
