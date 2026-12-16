@@ -1,5 +1,6 @@
 import type { Combate } from './batalla/combate';
 import { Injectable } from '@angular/core';
+import personajes from '../assets/data/Personajes.json';
 import cartas from '../assets/data/CartasBasicas.json';
 import enemigos from '../assets/data/Enemigos.json';
 import reliquiasData from '../assets/data/Reliquias.json';
@@ -48,6 +49,7 @@ export interface Encuentro {
   enemigo: string;
   fondo: string;
   combate?: Combate;
+  recompensa?: number;
 }
 
 export type Carta = typeof cartas.CartasBasicas[number];
@@ -55,7 +57,7 @@ export type Reliquia = (typeof reliquiasData.relics)[number];
 
 export const CATALOGO_RELIQUIAS: readonly Reliquia[] = reliquiasData.relics;
 
-function nuevaPartida(): Partida {
+function nuevaPartida(monedas = 0): Partida {
   const mazo = ['Ataque', 'Defensa'].flatMap(tipo => {
     const carta = cartas.CartasBasicas.find(c => c.tipo === tipo)!;
     return Array.from({ length: 5 }, () => ({ ...carta }));
@@ -64,6 +66,11 @@ function nuevaPartida(): Partida {
 }
 
 export interface Partida {
+  return { acto: 1, actos: {}, mazo, monedas };
+}
+
+interface Partida {
+  monedas: number;
   mazo: Carta[];
   reliquias: Reliquia[];
   acto: 1 | 2;
@@ -148,12 +155,16 @@ export class PartidaService {
     if (this.clave === clave) return this.partida;
 
     this.clave = clave;
-    this.partida = nuevaPartida();
+    const iniciales = personajes.Personajes.find(p => p.nombre === personaje)?.monedasIniciales;
+    this.partida = nuevaPartida(iniciales);
     try {
       const texto = localStorage.getItem(clave);
       if (!texto) return this.partida;
       const datos: Partida = JSON.parse(texto);
       if (datos?.acto !== 1 && datos?.acto !== 2) return this.partida;
+      if (Number.isSafeInteger(datos.monedas) && datos.monedas >= 0) {
+        this.partida.monedas = datos.monedas;
+      }
       for (const acto of [1, 2] as const) {
         const estado = datos.actos?.[acto];
         if (!estado || !Array.isArray(estado.pisos) || estado.pisos.length !== (acto === 1 ? 17 : 16)
