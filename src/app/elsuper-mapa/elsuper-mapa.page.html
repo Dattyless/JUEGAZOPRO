@@ -269,6 +269,10 @@
             <a class="act-btn" routerLink="/batalla">Retomar batalla</a>
           }
 
+          @if (cofrePendiente) {
+            <button type="button" class="act-btn cofre-btn" (click)="abrirCofreActual()">ABRIR COFRE</button>
+          }
+
           <h2 class="panel-titulo">Leyenda</h2>
           <ul class="map-legend">
             @for (item of leyenda; track item.tipo) {

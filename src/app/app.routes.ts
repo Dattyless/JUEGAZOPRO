@@ -28,6 +28,10 @@ export const routes: Routes = [
     loadComponent: () => import('./batalla/batalla.page').then((m) => m.BatallaPage),
   },
   {
+    path: 'cofre',
+    loadComponent: () => import('./cofre/cofre.page').then((m) => m.CofrePage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

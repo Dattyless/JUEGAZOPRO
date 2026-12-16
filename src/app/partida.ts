@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import personajes from '../assets/data/Personajes.json';
 import cartas from '../assets/data/CartasBasicas.json';
 import enemigos from '../assets/data/Enemigos.json';
+import reliquiasData from '../assets/data/Reliquias.json';
 
 // esto lo uso para limitar los tipos de nodo que puede tener el mapa
 export type TipoNodo = 'inicio' | 'enemigo' | 'descanso' | 'elite' | 'tienda' | 'reliquia' | 'random' | 'boss';
@@ -41,6 +42,7 @@ export interface EstadoActo {
   visitados: string[];
   encuentro?: Encuentro;
   decoracion: Decoracion[];
+  cofresAbiertos?: Record<string, string>; // nodoId -> reliquiaId
 }
 
 export interface Encuentro {
@@ -51,18 +53,26 @@ export interface Encuentro {
 }
 
 export type Carta = typeof cartas.CartasBasicas[number];
+export type Reliquia = (typeof reliquiasData.relics)[number];
+
+export const CATALOGO_RELIQUIAS: readonly Reliquia[] = reliquiasData.relics;
 
 function nuevaPartida(monedas = 0): Partida {
   const mazo = ['Ataque', 'Defensa'].flatMap(tipo => {
     const carta = cartas.CartasBasicas.find(c => c.tipo === tipo)!;
     return Array.from({ length: 5 }, () => ({ ...carta }));
   });
+  return { acto: 1, actos: {}, mazo, reliquias: [] };
+}
+
+export interface Partida {
   return { acto: 1, actos: {}, mazo, monedas };
 }
 
 interface Partida {
   monedas: number;
   mazo: Carta[];
+  reliquias: Reliquia[];
   acto: 1 | 2;
   actos: Partial<Record<1 | 2, EstadoActo>>;
 }
@@ -174,6 +184,9 @@ export class PartidaService {
         this.partida.actos[acto] = estado;
       }
       this.partida.acto = datos.acto;
+      if (Array.isArray(datos.reliquias)) {
+        this.partida.reliquias = datos.reliquias.filter((r): r is Reliquia => !!r?.id && !!r?.name);
+      }
       if (Array.isArray(datos.mazo) && datos.mazo.every(carta => carta?.nombre && carta.imagen && carta.tipo)) {
         this.partida.mazo = datos.mazo;
         // Las partidas antiguas pueden tener nombres anteriores o no tener coste.
@@ -204,6 +217,44 @@ export class PartidaService {
     partida.acto = acto;
     partida.actos[acto] = estado;
     this.persistir();
+  }
+
+  getReliquias(): Reliquia[] {
+    return this.cargar().reliquias;
+  }
+
+  cofreAbierto(acto: 1 | 2, nodoId: string): boolean {
+    const estado = this.cargar().actos[acto];
+    return !!estado?.cofresAbiertos?.[nodoId];
+  }
+
+  reliquiaDeCofre(acto: 1 | 2, nodoId: string): Reliquia | null {
+    const partida = this.cargar();
+    const reliquiaId = partida.actos[acto]?.cofresAbiertos?.[nodoId];
+    if (!reliquiaId) return null;
+    return partida.reliquias.find((r) => r.id === reliquiaId) ?? CATALOGO_RELIQUIAS.find((r) => r.id === reliquiaId) ?? null;
+  }
+
+  abrirCofre(acto: 1 | 2, nodoId: string): Reliquia | null {
+    const partida = this.cargar();
+    const estado = partida.actos[acto];
+    if (!estado) return null;
+
+    estado.cofresAbiertos ??= {};
+    const existente = estado.cofresAbiertos[nodoId];
+    if (existente) {
+      return partida.reliquias.find((r) => r.id === existente) ?? CATALOGO_RELIQUIAS.find((r) => r.id === existente) ?? null;
+    }
+
+    const poseidas = new Set(partida.reliquias.map((r) => r.id));
+    const disponibles = CATALOGO_RELIQUIAS.filter((r) => !poseidas.has(r.id));
+    const bolsa = disponibles.length ? disponibles : CATALOGO_RELIQUIAS;
+    const reliquia = { ...alAzar(bolsa) };
+
+    partida.reliquias.push(reliquia);
+    estado.cofresAbiertos[nodoId] = reliquia.id;
+    this.persistir();
+    return reliquia;
   }
 
   private persistir() {

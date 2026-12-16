@@ -1,0 +1,77 @@
+<ion-content [fullscreen]="true" class="pantalla-cofre">
+  <div class="escena" [attr.data-fase]="fase()" [attr.data-rareza]="actual().rarity">
+    <div class="fondo"></div>
+    <div class="haz"></div>
+    <div class="haz haz-b"></div>
+    <div class="particulas" aria-hidden="true">
+      @for (d of destellos; track d) {
+        <span class="particula" [style.--i]="d"></span>
+      }
+    </div>
+
+    <header class="cabecera">
+      <p class="eyebrow">Sala de reliquias</p>
+      <h1>LA CAJA MISTERIOSA</h1>
+      <p class="sub">Una reliquia aleatoria se unirá a tu personaje como pasiva.</p>
+    </header>
+
+    <main class="zona-cofre">
+      <div class="aura" aria-hidden="true"></div>
+
+      <button
+        type="button"
+        class="caja"
+        [class.abierta]="fase() !== 'listo'"
+        [class.girando]="fase() === 'girando'"
+        [disabled]="fase() !== 'listo'"
+        (click)="abrir()"
+        aria-label="Abrir cofre"
+      >
+        <div class="caja-tapa">
+          <div class="tapa-frente"></div>
+          <span class="cerradura"></span>
+        </div>
+        <div class="caja-cuerpo">
+          <span class="marco-oro marco-oro-izq"></span>
+          <span class="marco-oro marco-oro-der"></span>
+          <span class="placa"></span>
+        </div>
+        <div class="resplandor-interior" aria-hidden="true"></div>
+      </button>
+
+      <div class="ruleta" [class.activa]="fase() === 'girando'" [class.revelada]="fase() === 'revelado'">
+        <p class="ruleta-etiqueta">
+          @if (fase() === 'listo') { Pulsa el cofre }
+          @else if (fase() === 'girando') { El destino está decidiendo... }
+          @else { Reliquia obtenida }
+        </p>
+
+        <div class="visor" [attr.data-rareza]="actual().rarity">
+          <span class="visor-rareza">{{ nombreRareza(actual().rarity) }}</span>
+          <p class="visor-nombre">{{ actual().name }}</p>
+        </div>
+      </div>
+    </main>
+
+    <section class="resultado" [class.visible]="fase() === 'revelado'">
+      @if (obtenida(); as reliquia) {
+        <article class="tarjeta" [attr.data-rareza]="reliquia.rarity">
+          <p class="tarjeta-etiqueta">Nueva pasiva</p>
+          <h2>{{ reliquia.name }}</h2>
+          <p class="tarjeta-rareza">{{ nombreRareza(reliquia.rarity) }}</p>
+          <p class="tarjeta-desc">{{ reliquia.description }}</p>
+          <p class="tarjeta-nota">Guardada en la partida de tu personaje.</p>
+        </article>
+      }
+
+      <div class="acciones">
+        @if (fase() === 'listo') {
+          <p class="pista">Toca la caja para probar suerte.</p>
+          <button type="button" class="btn-secundario" (click)="volver()">VOLVER AL MAPA</button>
+        } @else if (fase() === 'revelado') {
+          <button type="button" class="btn-volver" (click)="volver()">CONTINUAR</button>
+        }
+      </div>
+    </section>
+  </div>
+</ion-content>
