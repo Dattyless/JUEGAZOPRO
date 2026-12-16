@@ -57,12 +57,19 @@
           <app-energia [actual]="combate.energia" [maxima]="personaje.energiaMaxima"
                        [tema]="personaje.temaEnergia" />
         </app-mano>
+      } @else if (combate.vidaRival === 0) {
+        <dialog #victoria aria-labelledby="titulo-victoria" (cancel)="$event.preventDefault()">
+          <h2 id="titulo-victoria">¡Victoria!</h2>
+          <div class="premio">
+            <img src="assets/Monedas.svg" width="56" height="56" alt="" />
+            <span>+{{ recompensa }} monedas</span>
+          </div>
+          <button type="button" autofocus (click)="volver()">Continuar</button>
+        </dialog>
       } @else {
         <div class="resultado" role="status">
-          <h2>{{ combate.vidaRival ? 'Derrota' : '¡Victoria!' }}</h2>
-          @if (combate.vidaRival) {
-            <button type="button" (click)="iniciarBatalla()">Reintentar</button>
-          }
+          <h2>Derrota</h2>
+          <button type="button" (click)="iniciarBatalla()">Reintentar</button>
           <button type="button" (click)="volver()">Volver al mapa</button>
         </div>
       }

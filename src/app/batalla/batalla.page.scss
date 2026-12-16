@@ -170,3 +170,36 @@ app-mano app-energia { margin: 0; align-self: center; }
   .intencion { font-size: 11px; margin-top: 2px; }
   app-mano app-energia { font-size: 45px; }
 }
+
+dialog {
+  width: min(360px, 90vw);
+  padding: clamp(16px, 4vh, 30px);
+  text-align: center;
+  background: #141626;
+  color: #fff1d2;
+  border: 1px solid #cfab69;
+  border-radius: 12px;
+  box-shadow: 0 16px 54px #05061399;
+}
+dialog::backdrop { background: #050619ac; }
+dialog h2 { font-size: clamp(26px, 5vh, 34px); }
+.premio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: clamp(10px, 3vh, 22px) 0;
+  padding: 12px;
+  background: #0c0e1b;
+  border-radius: 6px;
+  color: #ffda84;
+  font: 700 20px system-ui;
+}
+dialog button {
+  width: 100%;
+  padding: 11px;
+  background: #f3cb7c;
+  color: #291a0d;
+}
+dialog button:hover { background: #ffe2a5; }
+dialog button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
