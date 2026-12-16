@@ -1,0 +1,104 @@
+:host {
+  align-self: flex-start;
+  flex: none;
+  font-size: clamp(56px, min(18vw, 11vh), 108px);
+}
+
+.energia {
+  --luz: #fff1a8;
+  --sombra: #823400;
+  --ritmo: 10s;
+  color: #ffac11;
+  position: relative;
+  width: 1em;
+  height: 1em;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  pointer-events: none;
+}
+
+[data-tema=sombras] {
+  --luz: #e4c6ff;
+  --sombra: #23054f;
+  --ritmo: 5s;
+  color: #9446ff;
+  .aura { animation-direction: reverse; }
+}
+
+[data-tema=ajedrez] {
+  --luz: #fff6cf;
+  --sombra: #37263f;
+  --ritmo: 16s;
+  color: #d3ac76;
+  .aura { border-radius: 20%; }
+}
+
+[data-tema=cosplay] {
+  --luz: #ffe4fa;
+  --sombra: #93064d;
+  --ritmo: 8s;
+  color: #ff469e;
+  .brillo { animation-duration: 1.8s; }
+}
+
+[data-tema=dormitorio] {
+  --luz: #adffff;
+  --sombra: #153869;
+  --ritmo: 7s;
+  color: #11d4f1;
+  .aura { background: repeating-conic-gradient(#984aff, transparent 26deg, currentColor 60deg); }
+}
+
+.aura, svg, b { grid-area: 1 / 1; }
+
+.aura {
+  width: 108%;
+  height: 108%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(currentColor, transparent 26deg, var(--luz) 56deg, currentColor 60deg);
+  filter: blur(.075em);
+  animation: girar var(--ritmo) linear infinite;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 .035em .025em #130924aa);
+}
+
+b {
+  position: relative;
+  color: white;
+  font: 1000 .31em/1 system-ui;
+  letter-spacing: -.04em;
+  padding-right: .04em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .16em #180e29;
+  text-shadow: 0 .11em .04em #170821;
+}
+
+.brillo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: destello 3s ease-in-out infinite;
+  &:last-child { animation-delay: -1.5s; }
+}
+
+@keyframes girar {
+  0%, 100% { opacity: .48; }
+  50% { opacity: .92; }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes destello {
+  0%, 55%, 100% { opacity: 0; transform: scale(.2); }
+  76% { opacity: 1; transform: scale(1) rotate(90deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura, .brillo { animation: none; opacity: .52; }
+}
+
+[role=img] b { font-size: .47em; }

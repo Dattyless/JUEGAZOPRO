@@ -14,7 +14,8 @@ import datos from '../../assets/data/Personajes.json';
 })
 export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
   readonly personajes = datos.Personajes;
-  seleccionado = this.personajes[0];
+  seleccionado = this.personajes.find(p => p.nombre === localStorage.getItem('personajeSeleccionado'))
+    ?? this.personajes[0];
   // Sentido del último cambio (1 = siguiente, -1 = anterior) para que el retrato entre por el lado correcto.
   direccion = 1;
   readonly maxVida = Math.max(...this.personajes.map((p) => p.vidaMaxima));
@@ -34,7 +35,7 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
 
   @ViewChildren('mini') private minis!: QueryList<ElementRef<HTMLButtonElement>>;
 
-  private temblorActual = '';
+  private rugiendo = false;
   private toqueX = 0;
   private toqueY = 0;
   private limites = { izq: -400, der: 400, arriba: -270, abajo: 270 };
@@ -69,14 +70,18 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     this.direccion = direccion ??
       Math.sign(this.personajes.indexOf(personaje) - this.personajes.indexOf(this.seleccionado));
     this.retrato.nativeElement.style.removeProperty('--cara-token');
-    this.retrato.nativeElement.style.removeProperty('--temblor');
-    this.temblorActual = '';
+    this.retrato.nativeElement.classList.remove('rugiendo');
+    this.rugiendo = false;
     this.seleccionado = personaje;
     this.tiempo = 0;
     this.reiniciar();
   }
 
   // Pasa al personaje anterior o siguiente dando la vuelta al llegar a un extremo.
+  guardarPersonaje() {
+    localStorage.setItem('personajeSeleccionado', this.seleccionado.nombre);
+  }
+
   mover(paso: number) {
     const total = this.personajes.length;
     const actual = this.personajes.indexOf(this.seleccionado);
@@ -95,7 +100,6 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     const enMiniaturas = !!objetivo?.closest('.miniaturas');
     this.mover(paso);
     if (enMiniaturas) {
-      // Mantengo el foco en la miniatura elegida para que el teclado siga donde se ve.
       setTimeout(() => this.minis.get(this.personajes.indexOf(this.seleccionado))?.nativeElement.focus());
     }
   }
@@ -117,7 +121,7 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     this.reiniciar();
   }
 
-  ionViewDidLeave() {
+  ionViewWillLeave() {
     this.activa = false;
     this.reiniciar();
   }
@@ -137,19 +141,28 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     this.ancho = canvas.clientWidth;
     this.alto = canvas.clientHeight;
     if (!this.ancho || !this.alto) return;
-    const pixel = Math.min(devicePixelRatio, 1.5);
+    // Limita solo la capa de partículas en pantallas grandes o de alta densidad.
+    const pixel = Math.min(devicePixelRatio, 1.5, Math.sqrt(1440000 / (this.ancho * this.alto)));
     const w = Math.round(this.ancho * pixel);
     const h = Math.round(this.alto * pixel);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
-    this.zona.runOutsideAngular(() => this.pintar(performance.now()));
+    // Usa el mismo reloj desde el primer fotograma, incluso al cambiar rápido de personaje.
+    this.zona.runOutsideAngular(() => {
+      this.cuadro = requestAnimationFrame(this.pintar);
+    });
   };
 
   private readonly pintar = (ahora: number) => {
     const c = this.contexto!;
-    if (this.anterior) this.tiempo += Math.min((ahora - this.anterior) / 1000, .08);
+    const delta = Math.max(0, ahora - this.anterior);
+    if (this.anterior && delta < 15 && !this.preferencia?.matches) {
+      this.cuadro = requestAnimationFrame(this.pintar);
+      return;
+    }
+    if (this.anterior) this.tiempo += Math.min(delta / 1000, .08);
     this.anterior = ahora;
     const t = this.preferencia?.matches ? 1.15 : this.tiempo;
     c.resetTransform();
@@ -375,13 +388,12 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
   // Ondas del rugido de Sullivan, que salen cuando el medidor de sustos llega a su pico.
   private rugido(c: CanvasRenderingContext2D, t: number) {
     const fase = ((t % 7) + 7) % 7;
-    // Al rugir, el retrato tiembla un poco (se va calmando en medio segundo).
-    const sacudida = fase > 3.2 && fase < 3.75 && !this.preferencia?.matches ? (3.75 - fase) / .55 : 0;
-    const temblor = (Math.sin(fase * 90) * 3.5 * sacudida).toFixed(1) + 'px';
-    // Solo toco el estilo cuando cambia, para no obligar al navegador a recalcular en cada fotograma.
-    if (temblor !== this.temblorActual) {
-      this.temblorActual = temblor;
-      this.retrato.nativeElement.style.setProperty('--temblor', temblor);
+    // Al rugir, el retrato tiembla medio segundo. Solo pongo o quito una clase (la animación la hace el CSS
+    // en la tarjeta gráfica), en vez de cambiar un estilo en cada fotograma, que obligaba a repintar el retrato.
+    const rugiendo = fase > 3.2 && fase < 3.75;
+    if (rugiendo !== this.rugiendo) {
+      this.rugiendo = rugiendo;
+      this.retrato.nativeElement.classList.toggle('rugiendo', rugiendo);
     }
     c.save();
     for (let j = 0; j < 3; j++) {
@@ -408,7 +420,9 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     const angulo = 360 * u * u * (3 - 2 * u);
     const retrato = this.retrato.nativeElement;
     const cara = this.preferencia?.matches ? 1 : Math.cos(angulo * Math.PI / 180);
-    retrato.style.setProperty('--cara-token', String(cara));
+    if (retrato.style.getPropertyValue('--cara-token') !== String(cara)) {
+      retrato.style.setProperty('--cara-token', String(cara));
+    }
     for (let i = 0; i < 10; i++) {
       const fase = ciclo - .65 - i * .085;
       if (fase < 0 || fase > 2.8) continue;
@@ -548,7 +562,7 @@ export class ElegirPersonajePage implements AfterViewInit, OnDestroy {
     c.translate(142, -79);
     c.rotate(-.11);
     const fase = t % 7.6;
-    const avance = Math.min(1, fase / 5.3);
+    const avance = Math.max(0, Math.min(1, fase / 5.3));
     const indice = Math.min(this.patron.length - 2, Math.floor(avance * 180));
     const a = this.patron[indice], b = this.patron[indice + 1];
     const mezcla = avance * 180 - indice;

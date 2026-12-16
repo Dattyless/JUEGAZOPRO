@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  position: relative;
+  font-size: clamp(62px, min(8vw, 11vh), 98px);
+  flex: none;
+  color: var(--tono);
+}
+.anillo {
+  position: relative;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #10101ef5;
+  box-shadow: 0 0 0 2px #0e0e1b, 0 3px 6px #0005;
+}
+svg { display: block; width: 100%; }
+circle {
+  stroke-width: 6;
+  fill: none;
+  transition: stroke-dashoffset .35s ease;
+}
+span {
+  position: absolute;
+  inset: 41% 0 auto;
+  text-align: center;
+  font: 800 .26em/1 system-ui;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+small { color: #e2e0eb; font-size: .73em; }
+.bloqueo {
+  position: absolute;
+  bottom: -.44em;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: .22em;
+  font: 800 max(11px, .19em)/1 system-ui;
+  color: #b6eaff;
+  border: 1px solid #8bd1ff;
+  background: #112e50;
+  border-radius: 1em;
+  padding: .12em .45em;
+}
+.bloqueo svg { width: .84em; }
+@media (max-height: 480px) {
+  :host { font-size: 49px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  circle { transition: none; }
+}
